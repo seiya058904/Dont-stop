@@ -235,10 +235,8 @@ func onDie(is_death_effect = true):
 	PlayerData.player_exp += 1
 	if death_callback:
 		death_callback.call(self)
-	var nodes = get_tree().get_nodes_in_group("reward")
-	var temp_hurt = 0
 	if is_death_effect and last_context.get("depth",0) == 0:
-		for node in nodes:
+		for node in get_tree().get_nodes_in_group("reward"):
 			if node.connect_kill:
 				node.call("onKill",self)
 	set_physics_process(false)

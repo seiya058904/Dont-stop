@@ -27,6 +27,7 @@ def stats(values):
         "p50": percentile(.50),
         "p95": percentile(.95),
         "p99": percentile(.99),
+        "p99_9": percentile(.999),
         "max": ordered[-1],
         "over16_67": over16_67,
         "over25": over25,
@@ -98,7 +99,7 @@ def summarize(path):
 
     workload = raw.get("workload_scenario")
     is_pressure = workload == "P"
-    pressure = raw.get("pressure") or {}
+    pressure = raw.get("pressure") or data.get("pressure") or {}
     if is_pressure and not pressure and raw.get("steady_ms") is not None:
         pressure = raw
 
@@ -185,25 +186,27 @@ def summarize(path):
     sim_seconds = float(pressure.get("steady_sim_seconds", sim) or sim) if is_pressure else sim
     sim_wall = sim_seconds / wall if wall else None
 
+    enemy_target = None
     if is_pressure:
-        simultaneous = {
+        enemy_target = {
             "steady_samples": int(pressure.get("steady_samples", len(steady_values)) or 0),
             "target_met_frames": int(pressure.get("steady_target_frames", 0) or 0),
             "shortfall_frames": int(pressure.get("steady_shortfall_frames", 0) or 0),
-            "observed_sim_s": float(pressure.get("steady_seconds", 0) or 0),
+            "observed_wall_s": float(pressure.get("steady_seconds", 0) or 0),
+            "observed_sim_s": pressure.get("steady_sim_seconds"),
             "pressure_measurement_valid": pressure_valid,
-            "method": "per-frame steady phase after both live counters reached 180; build and settling excluded",
+            "method": "per-frame live enemy counts, excluding build and settling",
         }
-    else:
-        simultaneous = {}
-        for key in ("alive", "drawing", "on_screen"):
-            flag = "simultaneous_180_" + key
-            simultaneous[key + "_observed_sim_s"] = sum(
-                max(0, (float(b.get("tick", 0)) - float(a.get("tick", 0))) / hz)
-                for a, b in zip(rows, rows[1:])
-                if a.get("round") == b.get("round") and a.get(flag) and b.get(flag)
-            )
-        simultaneous["method"] = "adjacent 100ms gauge samples both meet 180+180; sampled coverage, not continuous proof"
+
+    simultaneous = {}
+    for key in ("alive", "drawing", "on_screen"):
+        flag = "simultaneous_180_" + key
+        simultaneous[key + "_observed_sim_s"] = sum(
+            max(0, (float(b.get("tick", 0)) - float(a.get("tick", 0))) / hz)
+            for a, b in zip(rows, rows[1:])
+            if a.get("round") == b.get("round") and a.get(flag) and b.get(flag)
+        )
+    simultaneous["method"] = "adjacent 100ms gauge samples both meet 180+180; sampled coverage, not continuous proof"
 
     timing_pass = bool(
         formal and full and full["p95"] <= 18.5 and full["p99"] <= 25 and
@@ -222,6 +225,7 @@ def summarize(path):
         "sim_wall": sim_wall,
         "mode": raw.get("mode", "legacy-unclassified"),
         "formal_duration_met": formal,
+        "pressure_enemy_target": enemy_target,
         "simultaneous_180": simultaneous,
         "load_build": build_stats,
         "settling": settling_stats,
