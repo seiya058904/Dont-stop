@@ -3,6 +3,7 @@ import bisect
 import json
 import math
 import sys
+from itertools import groupby
 from pathlib import Path
 
 
@@ -55,6 +56,71 @@ def _weights(rows, hz, duration, relative_ticks=False):
     return weights
 
 
+def _boss_round_ticks(proof, raw, required_seconds):
+    """Accept only an observed, natural Stage 40 window with proof for each round."""
+    requested = raw.get("requested_seconds")
+    hz = raw.get("physics_hz")
+    if (not isinstance(proof, dict) or proof.get("valid") is not True
+            or proof.get("timeout") is not False or proof.get("boss_cycles_required") is not True
+            or raw.get("boss_complete") is not True or raw.get("controlled_boss") is not False
+            or raw.get("measurement_timeout") is not False
+            or type(hz) is not int or hz <= 0 or proof.get("physics_hz") != hz
+            or type(requested) is not int or requested < required_seconds
+            or proof.get("requested_s") != requested):
+        return {}
+    rounds = proof.get("rounds")
+    contexts = raw.get("round_contexts")
+    if not isinstance(rounds, list) or not rounds or not isinstance(contexts, list) or len(contexts) != len(rounds):
+        return {}
+    ticks = {}
+    for number, (row, context) in enumerate(zip(rounds, contexts), 1):
+        if (not isinstance(row, dict) or row.get("round") != number
+                or type(row.get("epoch")) is not int
+                or row.get("boss_cycle_complete") is not True
+                or not isinstance(context, dict) or context.get("round") != number
+                or context.get("stage") != 40 or context.get("epoch") != row.get("epoch")):
+            return {}
+        round_ticks = row.get("effective_ticks")
+        combat = row.get("combat_s")
+        if (type(round_ticks) is not int or round_ticks <= 0
+                or type(combat) not in (int, float) or not math.isfinite(combat) or combat <= 0
+                or abs(combat - round_ticks / hz) > .001):
+            return {}
+        ticks[number] = round_ticks
+    total_ticks = sum(ticks.values())
+    combat = proof.get("combat_s")
+    if (total_ticks < requested * hz or type(combat) not in (int, float)
+            or not math.isfinite(combat) or combat < requested
+            or abs(combat - total_ticks / hz) >= .001):
+        return {}
+    frame_rounds = raw.get("round", [])
+    observation_frames = proof.get("observation_frames")
+    if (type(observation_frames) is not int or observation_frames <= 0
+            or len(frame_rounds) != observation_frames
+            or len(raw.get("ms", [])) != len(frame_rounds)
+            or len(raw.get("combat_wall_seconds", [])) != len(frame_rounds)
+            or [number for number, _ in groupby(frame_rounds)] != list(ticks)):
+        return {}
+    return ticks
+
+
+def _boss_sample_weights(rows, hz, round_ticks):
+    """Weight 10 Hz gauge observations within their own certified round."""
+    weights = []
+    observed_rounds = []
+    for number, group in groupby(rows, key=lambda row: row.get("round")):
+        if number not in round_ticks:
+            return []
+        observed_rounds.append(number)
+        ticks = [row.get("tick") for row in group]
+        if (ticks[0] != 0 or any(type(tick) is not int for tick in ticks)
+                or ticks != sorted(ticks) or ticks[-1] > round_ticks[number]):
+            return []
+        transitions = ticks[1:] + [round_ticks[number]]
+        weights.extend((end - start) / hz for start, end in zip(ticks, transitions))
+    return weights if observed_rounds == list(round_ticks) else []
+
+
 def _weighted(rows, weights, key):
     total = sum(weights)
     return sum(float(row.get(key, 0)) * weight for row, weight in zip(rows, weights)) / total if total else None
@@ -105,6 +171,9 @@ def summarize(path):
 
     all_ms = [float(value) for value in raw.get("ms", [])]
     all_ts = [float(value) for value in raw.get("combat_wall_seconds", [])]
+    frame_rounds = raw.get("round", [])
+    if len(frame_rounds) != len(all_ms):
+        frame_rounds = [None] * len(all_ms)
     phase = pressure.get("frame_phase", [])
     steady_values = [float(value) for value in pressure.get("steady_ms", [])]
     if is_pressure and steady_values:
@@ -112,28 +181,44 @@ def summarize(path):
         # timestamps only for the optional hot-window view, and use the last steady segment when
         # a target shortfall forced the fixture back into load-build.
         steady_indices = [index for index, value in enumerate(phase) if value == "steady"]
-        if len(steady_indices) >= len(steady_values) and len(all_ts) >= len(phase):
+        if len(steady_indices) >= len(steady_values) and min(len(all_ts), len(frame_rounds)) >= len(phase):
             selected = steady_indices[-len(steady_values):]
             ms = steady_values
             ts = [all_ts[index] for index in selected]
+            frame_rounds = [frame_rounds[index] for index in selected]
         else:
             ms = steady_values
             duration = float(pressure.get("steady_seconds", 0) or 0)
             ts = [duration * index / max(1, len(ms) - 1) for index in range(len(ms))]
+            frame_rounds = [None] * len(ms)
     else:
         ms = all_ms
         ts = all_ts
 
     analysis_ts = ts
+    timestamp_basis = "round_start"
     if is_pressure and ts:
         start = ts[0]
         analysis_ts = [value - start for value in ts]
+        timestamp_basis = "steady_start" if steady_values else "first_observed_frame"
 
     hot = [value for value, timestamp in zip(ms, analysis_ts) if timestamp >= 5] if not is_pressure else ms[:]
     window = []
     left = 0
     worst = None
-    for right, (timestamp, value) in enumerate(zip(analysis_ts, ms)):
+    longest = 0.0
+    run = 0.0
+    for right, (value, round_id) in enumerate(zip(ms, frame_rounds)):
+        timestamp_reset = 0 < right < len(analysis_ts) and analysis_ts[right] < analysis_ts[right - 1]
+        if right > 0 and (round_id != frame_rounds[right - 1] or timestamp_reset):
+            window.clear()
+            left = right
+            run = 0.0
+        run = run + value if value > 33.3 else 0.0
+        longest = max(longest, run)
+        if right >= len(analysis_ts):
+            continue
+        timestamp = analysis_ts[right]
         bisect.insort(window, value)
         while left <= right and analysis_ts[left] < timestamp - 5:
             window.pop(bisect.bisect_left(window, ms[left]))
@@ -141,15 +226,13 @@ def summarize(path):
         if timestamp >= 5 and window:
             window_p95 = window[math.ceil(len(window) * .95) - 1]
             if worst is None or window_p95 > worst["p95"]:
-                worst = {"from_s": timestamp - 5, "to_s": timestamp, **stats(window)}
-
-    longest = 0.0
-    run = 0.0
-    for value in ms:
-        run = run + value if value > 33.3 else 0.0
-        longest = max(longest, run)
+                worst = {"round": round_id, "from_s": timestamp - 5,
+                         "to_s": timestamp, **stats(window)}
 
     all_rows = raw.get("load_samples", [])
+    stage = next(iter(raw.get("round_contexts", [])), {}).get("stage")
+    required_seconds = 150 if stage == 40 else (15 if is_pressure else 45)
+    boss_ticks = _boss_round_ticks(data.get("completion"), raw, required_seconds) if stage == 40 else {}
     if is_pressure:
         rows = [row for row in all_rows if row.get("pressure_phase") == "steady"]
         if not rows:
@@ -162,8 +245,12 @@ def summarize(path):
     else:
         rows = all_rows
         hz = float(raw.get("physics_hz", 60))
-        sim = float(raw.get("effective_sim_seconds", 0))
-        weights = _weights(rows, hz, sim, relative_ticks=False)
+        if stage == 40:
+            sim = sum(boss_ticks.values()) / hz if boss_ticks else None
+            weights = _boss_sample_weights(rows, hz, boss_ticks)
+        else:
+            sim = float(raw.get("effective_sim_seconds", 0))
+            weights = _weights(rows, hz, sim, relative_ticks=False)
 
     wall = float(pressure.get("steady_seconds", 0) or 0) if is_pressure else float(
         raw.get("measured_wall_s", analysis_ts[-1] if analysis_ts else 0)
@@ -174,17 +261,15 @@ def summarize(path):
     settling_stats = stats(pressure.get("settling_ms", [])) if is_pressure else None
     steady_stats = stats(steady_values) if is_pressure else None
 
-    stage = next(iter(raw.get("round_contexts", [])), {}).get("stage")
-    required_seconds = 150 if stage == 40 else (15 if is_pressure else 45)
     pressure_valid = bool(pressure.get("pressure_measurement_valid", raw.get("pressure_measurement_valid", False))) if is_pressure else True
     duration_observed = (
         pressure_valid and float(pressure.get("steady_seconds", 0) or 0) >= required_seconds
         if is_pressure else
-        ((raw.get("boss_complete") and not raw.get("controlled_boss")) if stage == 40 else sim >= required_seconds)
+        (bool(boss_ticks) if stage == 40 else sim >= required_seconds)
     )
     formal = raw.get("mode") == "formal" and raw.get("requested_seconds", 0) >= required_seconds and duration_observed
     sim_seconds = float(pressure.get("steady_sim_seconds", sim) or sim) if is_pressure else sim
-    sim_wall = sim_seconds / wall if wall else None
+    sim_wall = sim_seconds / wall if wall and sim_seconds is not None else None
 
     enemy_target = None
     if is_pressure:
@@ -219,6 +304,7 @@ def summarize(path):
         "first5": stats([value for value, timestamp in zip(ms, analysis_ts) if timestamp < 5]),
         "hot": hot_stats,
         "worst5": worst,
+        "timestamp_basis": timestamp_basis,
         "longest_over33_ms": longest,
         "sim_s": sim,
         "wall_s": wall,
@@ -234,9 +320,13 @@ def summarize(path):
         "steady_ms_source": "pressure.steady_ms" if is_pressure else "raw_frames.ms",
         "long_frames": raw.get("long_frames", []),
         "timing_pass": timing_pass,
-        "unclassified_over50": [{"wall_s": timestamp, "ms": value} for value, timestamp in zip(ms, analysis_ts) if value > 50],
+        "unclassified_over50": [{"round": round_id, "wall_s": timestamp, "ms": value}
+                                for value, timestamp, round_id in zip(ms, analysis_ts, frame_rounds)
+                                if value > 50],
         "pressure_spike_rank": _pressure_spike_rank(context),
         "load": {
+            "weighted_method": ("certified round ticks with 10 Hz sampled loads held until the next sample"
+                                if stage == 40 and weights else None),
             "weighted_ordinary": _weighted(rows, weights, "ordinary"),
             "weighted_elite": _weighted(rows, weights, "elite"),
             "weighted_visible": _weighted(rows, weights, "visible"),

@@ -408,19 +408,44 @@ fs.mkdirSync(out, { recursive: true });
   await page.evaluate(() => window.saveFault = '');
   await until(() => carry?.saved === true, 'post-discard durable save');
   const bytes = [123, 34, 120, 34, 58, 255, 0, 10];
+  // Seed an ordinary corrupt main after the game has left the page. An active
+  // journal whose candidate is externally replaced instead describes broken
+  // transaction recovery, where the protected predecessor owns the export.
+  const fixtureUrl = new URL('durable-save-fixture.html', url).href;
+  await page.route(fixtureUrl, route => route.fulfill({contentType: 'text/html', body: '<!doctype html>'}));
+  await page.goto(fixtureUrl);
   await page.evaluate(async data => {
-   const db = await new Promise(r => { const q = indexedDB.open('/userfs'); q.onsuccess = () => r(q.result); });
-   await new Promise((resolve, reject) => {
-    const tx = db.transaction('FILE_DATA', 'readwrite'), store = tx.objectStore('FILE_DATA');
-    const q = store.get('/userfs/TowDownGame/camp-v1.json');
-    q.onsuccess = () => { const row = q.result; row.contents = new Uint8Array(data); row.timestamp = new Date(); store.put(row, '/userfs/TowDownGame/camp-v1.json'); };
-    tx.oncomplete = resolve; tx.onabort = () => reject(tx.error);
-   }); db.close();
+   const main = '/userfs/TowDownGame/camp-v1.json';
+   const db = await new Promise((resolve, reject) => {
+    const request = indexedDB.open('/userfs');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('fixture IndexedDB open blocked'));
+   });
+   try {
+    await new Promise((resolve, reject) => {
+     const tx = db.transaction('FILE_DATA', 'readwrite'), store = tx.objectStore('FILE_DATA');
+     const current = store.get(main), journal = store.get(main + '.recovery');
+     const timestamp = new Date();
+     current.onsuccess = () => {
+      if (!current.result) { tx.abort(); return; }
+      store.put({ ...current.result, contents: new Uint8Array(data), timestamp }, main);
+     };
+     journal.onsuccess = () => {
+      if (!journal.result) return;
+      const contents = new TextEncoder().encode(JSON.stringify({ version: 1, active: false }));
+      store.put({ ...journal.result, contents, timestamp }, main + '.recovery');
+     };
+     tx.oncomplete = resolve;
+     tx.onabort = () => reject(tx.error || new Error('corrupt fixture transaction aborted'));
+    });
+   } finally { db.close(); }
   }, bytes);
+  await page.unroute(fixtureUrl);
   for (const key of Object.keys(rects)) delete rects[key]; carry = null; camp = null; recovery = null;
   // Probe rectangles can exist behind the loader. Corrupt recovery uses the
   // same real input-ready barrier as a healthy start, without awaiting a save.
-  await page.reload(); await start();
+  await page.goto(url + '?probe=1'); await start();
   await until(() => rects['save-export-original']?.visible, 'recovery dialog');
   const download = page.waitForEvent('download'); await click('save-export-original');
   const file = await download; const filename = path.join(out, file.suggestedFilename()); await file.saveAs(filename);
