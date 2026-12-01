@@ -58,6 +58,19 @@ func _ready():
 		shots.append(shot)
 	check(shots[0].get_child(0).shape == shots[1].get_child(0).shape,"hostile shots share immutable collision geometry")
 	check(is_equal_approx(shots[0]._body_ink.rotation,PI/2),"projectile nose follows launch heading")
+	var trail_shot = shots[0]
+	trail_shot.global_position = Vector2(1438.5,-291.8)
+	trail_shot.rotation = 0.4
+	trail_shot.trail.assign([Vector2(1437.5,-295.8),Vector2(1438.0,-294.1),Vector2(1438.2,-292.6)])
+	var expected_ink := PackedVector2Array()
+	for point in trail_shot.trail: expected_ink.append(trail_shot.to_local(point))
+	trail_shot._ink_dirty = true
+	trail_shot._process(0.0)
+	check(trail_shot._trail_ink == expected_ink,"projectile trail keeps exact shot-local coordinates")
+	trail_shot.trail.clear()
+	trail_shot._ink_dirty = true
+	trail_shot._process(0.0)
+	check(trail_shot._trail_ink.is_empty(),"clearing the world trail clears its retained ink")
 	for shot in shots: shot.queue_free()
 	await get_tree().process_frame
 	var feedback = preload("res://ui/widgets/HitLabel.tscn").instantiate()

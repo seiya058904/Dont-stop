@@ -15,8 +15,9 @@ var registered := false
 var _ink_dirty := false
 var _body_ink: Node2D
 var _trail_ink := PackedVector2Array()
+var _trail_scratch := PackedVector2Array()
 var _fog_position := Vector2.ZERO
-var _fog_tip := Vector2.ZERO
+var _fog_velocity := Vector2.ZERO
 var bounces_left := 0
 var bounces_done := 0
 var lifetime := 3.2
@@ -117,17 +118,21 @@ func _draw_body() -> void:
 func _process(_delta):
 	if _ink_dirty and not is_queued_for_deletion():
 		_ink_dirty = false
-		var points := PackedVector2Array()
-		for point in trail: points.append(to_local(point))
-		var changed := points.size() != _trail_ink.size()
-		if not changed:
-			for i in points.size():
-				# Ignore only world-to-local float cancellation below 0.0001
-				# logical pixels; compare to retained ink, so errors never accumulate.
-				if points[i].distance_squared_to(_trail_ink[i]) > 0.00000001:
-					changed = true; break
+		var count := trail.size()
+		var to_ink := global_transform.affine_inverse()
+		_trail_scratch.resize(count)
+		var changed := count != _trail_ink.size()
+		for i in count:
+			var point := to_ink * trail[i]
+			_trail_scratch[i] = point
+			# Ignore float cancellation below 0.0001 logical pixels. Compare
+			# to retained ink so those differences never accumulate.
+			if not changed and point.distance_squared_to(_trail_ink[i]) > 0.00000001:
+				changed = true
 		if changed:
-			_trail_ink = points
+			var previous := _trail_ink
+			_trail_ink = _trail_scratch
+			_trail_scratch = previous
 			queue_redraw()
 		_mirror_into_fog()
 
@@ -144,20 +149,25 @@ func _physics_process(delta):
 	_step(delta)
 	if B11Probe.enabled: B11Probe.cost("enemy_shot_step",started)
 
-func _step(delta):
+func _step(delta: float) -> void:
 	life += delta
 	if b194_hold_lifecycle: life = minf(life,0.0)
-	if (not b194_hold_lifecycle and life > lifetime) or epoch != LevelServer.epoch or not is_instance_valid(Utils.player) or (owner_ref and (not is_instance_valid(owner_ref.get_ref()) or owner_ref.get_ref().is_die)):
+	if (not b194_hold_lifecycle and life > lifetime) or epoch != LevelServer.epoch or not is_instance_valid(Utils.player):
 		queue_free()
 		return
-	trail.append(global_position)
+	if owner_ref:
+		var owner = owner_ref.get_ref()
+		if not is_instance_valid(owner) or owner.is_die:
+			queue_free()
+			return
+	var previous := global_position
+	trail.append(previous)
 	if trail.size()>3: trail.pop_front()
 	_ink_dirty = true
-	_fog_position = global_position
-	_fog_tip = global_position+velocity.normalized()*14.0
-	var remaining = velocity*delta
+	_fog_position = previous
+	_fog_velocity = velocity
+	var remaining := _fog_velocity * delta
 	for iteration in 4:
-		var previous = global_position
 		if b194_skip_wall_collision:
 			global_position += remaining
 			if not b194_ignore_player_hits and hit_segment(previous,global_position): return
@@ -177,6 +187,7 @@ func _step(delta):
 		trail.clear()
 		preload("res://game/effects/HostileVFX.gd").emit_at(get_tree().current_scene,global_position,8,normal,"ricochet")
 		if remaining.length_squared() < 0.000001: return
+		previous = global_position
 	queue_free()
 
 func hit_segment(previous: Vector2, current: Vector2) -> bool:
@@ -214,4 +225,6 @@ func _mirror_into_fog() -> void:
 	if not is_instance_valid(player): return
 	if _fog_position.distance_to(player.global_position) > _fog_cache_radius*1.4: return
 	if B11Probe.enabled: B11Probe.shot_fog_mirrors += 1
-	preload("res://game/map/FogPierce.gd").push_line(_fog_position,_fog_tip,INK.get(style,INK.projectile),2.0,_fog_cache_active)
+	# Use the last pre-sweep velocity even if that sweep reflected the shot.
+	var tip := _fog_position + _fog_velocity.normalized() * 14.0
+	preload("res://game/map/FogPierce.gd").push_line(_fog_position,tip,INK.get(style,INK.projectile),2.0,_fog_cache_active)

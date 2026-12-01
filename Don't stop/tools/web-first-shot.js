@@ -36,7 +36,15 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  async function click(tag){await until(()=>rects[tag]?.visible,'missing '+tag);const r=rects[tag],s=Math.min(canvas.width/410,canvas.height/230);await page.mouse.click(canvas.x+(canvas.width-410*s)/2+r.x*s,canvas.y+(canvas.height-230*s)/2+r.y*s,{delay:80});await sleep(450);}
  async function measure(name,action){await page.evaluate(()=>{window.shotMeasure={frames:[],tasks:[],last:performance.now()};});await action();await sleep(3500);const data=await page.evaluate(()=>window.shotMeasure);const sorted=data.frames.slice().sort((a,b)=>a-b);report.windows.push({name,frames:sorted.length,max_ms:Math.max(...sorted),p95_ms:sorted[Math.floor(sorted.length*.95)],input_to_projectile_observed_ms:data.projectileObserved!=null?data.projectileObserved-data.pointerdown:null,long_tasks:data.tasks,state});console.log(JSON.stringify(report.windows.at(-1)));}
  try{
-  await page.goto(url+'?probe=1');await until(()=>rects['menu-start-button']?.visible,'title',60000);
+  await page.goto(url+'?probe=1');
+  // The title probe can appear while the browser cover still intercepts input.
+  await Promise.all([
+   page.waitForFunction(() => {
+    const cover = document.getElementById('frame');
+    return window.__dontStopState?.outcome === 'game-reported-ready' && cover && getComputedStyle(cover).pointerEvents === 'none';
+   }, undefined, {timeout: 60000}),
+   until(()=>rects['menu-start-button']?.visible,'title',60000),
+  ]);
   report.navigation_to_title_observed_ms=await page.evaluate(()=>performance.now());
   await page.evaluate(()=>{window.shotMeasure=null;let last=performance.now();function frame(t){if(window.shotMeasure)window.shotMeasure.frames.push(t-last);last=t;requestAnimationFrame(frame);}requestAnimationFrame(frame);new PerformanceObserver(list=>{if(window.shotMeasure)window.shotMeasure.tasks.push(...list.getEntries().map(e=>e.duration));}).observe({entryTypes:['longtask']});});
   canvas=await page.locator('#canvas-host canvas').boundingBox();await click('menu-start-button');await until(()=>camp,'camp');

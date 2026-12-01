@@ -1,4 +1,5 @@
 """Pins coverage, failure propagation and artifact ownership during CI refactors."""
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -16,7 +17,8 @@ spec.loader.exec_module(verification)
 
 # These are the only reviewed source migrations from the published durable
 # fixture: optional screenshots/timing, the real slow-write scheduler, and
-# stricter predecessor ownership/lock assertions after hard-timeout discard.
+# stricter predecessor ownership/lock assertions after hard-timeout discard,
+# and deterministic setup for the ordinary corrupt-main export case.
 # The durability context uses a smaller viewport; gameplay/performance gates
 # retain their own original viewports, and every real durability deadline stays.
 # Compare the WHOLE script. Splitting at the first `finally` stopped inside
@@ -44,11 +46,35 @@ DURABLE_DISCARD_ASSERTIONS = """  check(!carry.owned.includes(2) && [0, 3, 4].ev
   await settleStartupSave();
   check(!recovery.blocked && !recovery.dialog && !recovery.dirty,
    'discard completes the predecessor recovery before the next startup save');"""
+DURABLE_CORRUPT_START = "  const bytes = [123, 34, 120, 34, 58, 255, 0, 10];\n"
+DURABLE_CORRUPT_END = "  await until(() => rects['save-export-original']?.visible, 'recovery dialog');\n"
+DURABLE_CORRUPT_SETUP_SHA256 = '82cfc2ff852aebbcd8821f206d532029b1b7604e0a3d9c37b7e4b458bccd82cc'
+DURABLE_RELEASE_CORRUPT_SETUP = """  await page.evaluate(async data => {
+   const db = await new Promise(r => { const q = indexedDB.open('/userfs'); q.onsuccess = () => r(q.result); });
+   await new Promise((resolve, reject) => {
+    const tx = db.transaction('FILE_DATA', 'readwrite'), store = tx.objectStore('FILE_DATA');
+    const q = store.get('/userfs/TowDownGame/camp-v1.json');
+    q.onsuccess = () => { const row = q.result; row.contents = new Uint8Array(data); row.timestamp = new Date(); store.put(row, '/userfs/TowDownGame/camp-v1.json'); };
+    tx.oncomplete = resolve; tx.onabort = () => reject(tx.error);
+   }); db.close();
+  }, bytes);
+  for (const key of Object.keys(rects)) delete rects[key]; carry = null; camp = null; recovery = null;
+  // Probe rectangles can exist behind the loader. Corrupt recovery uses the
+  // same real input-ready barrier as a healthy start, without awaiting a save.
+  await page.reload(); await start();
+"""
 
 
 def durable_contract_source(source, current=False):
     source = source.replace('\r\n', '\n')
     if current:
+        if source.count(DURABLE_CORRUPT_START) != 1 or source.count(DURABLE_CORRUPT_END) != 1:
+            raise ValueError('Expected the original corrupt bytes and recovery dialog anchors')
+        prefix, _, remaining = source.partition(DURABLE_CORRUPT_START)
+        setup, anchor, suffix = remaining.partition(DURABLE_CORRUPT_END)
+        if not anchor or hashlib.sha256(setup.encode('utf-8')).hexdigest() != DURABLE_CORRUPT_SETUP_SHA256:
+            raise ValueError('Expected the exact reviewed corrupt main setup before the byte assertion')
+        source = prefix + DURABLE_CORRUPT_START + DURABLE_RELEASE_CORRUPT_SETUP + anchor + suffix
         report_declaration = ' const lines = [], rects = {}, report = { checks: [] };\n'
         page_declaration = ' let page = await context.newPage();\n'
         migrations = [
@@ -166,6 +192,7 @@ class VerificationPolicy(unittest.TestCase):
             ("window.saveFault === 'abort'", "window.saveFault === 'ab ort'"),
             ("check(camp.rank === 0 && carry.gold === 9999,", 'check(true,'),
             ("check(camp.rank === 0, fault + ': full-page reload remains a fresh session');", "check(true, fault + ': full-page reload remains a fresh session');"),
+            ('check(fs.readFileSync(filename).equals(Buffer.from(bytes)),', 'check(true,'),
         ]
         for old, new in changes:
             with self.subTest(mutation=old):
@@ -201,6 +228,10 @@ class VerificationPolicy(unittest.TestCase):
                                                  "await screenshot((process.exit(0), fault + '-failed.png'));", 1)
         with self.assertRaises(ValueError):
             durable_contract_source(screenshot_side_effect, current=True)
+        for old, new in [('await page.goto(fixtureUrl);', ''), ('version: 1, active: false', 'version: 1, active: true')]:
+            with self.subTest(corrupt_fixture_mutation=old), self.assertRaises(ValueError):
+                self.assertIn(old, current)
+                durable_contract_source(current.replace(old, new, 1), current=True)
 
 
 if __name__ == '__main__':
