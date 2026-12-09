@@ -207,6 +207,12 @@ def targeted(base):
         ids.extend(SHARDS['contracts-3'])
     return list(dict.fromkeys(ids))
 
+def check_exported_transition_textures(project, engine, pack, out):
+    return command([engine, '--headless', '--path', str(pack.parent), '--script',
+                    str(project / 'tests/CheckExportedTransitionTextures.gd'), '--', str(pack)],
+                   out / 'transition-textures.log', 60)[0]
+
+
 def windows(project, engine, out):
     build = project / 'build/windows'
     build.mkdir(parents=True, exist_ok=True)
@@ -216,6 +222,10 @@ def windows(project, engine, out):
     report = dict(commit=revision(), seconds=wall, files=files,
                   success=code == 0 and not re.search(r'^(ERROR:|SCRIPT ERROR:)', content, re.M)
                   and all(files.get(name, {}).get('bytes', 0) > 0 for name in ["Don't stop.exe", "Don't stop.pck"]))
+    if report['success']:
+        report['transition_textures_exit'] = check_exported_transition_textures(
+            project, engine, build / "Don't stop.pck", out)
+        report['success'] = report['transition_textures_exit'] == 0
     (out / 'results.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
     return report
 
@@ -227,6 +237,8 @@ def web(project, engine, out, tiers, node):
     content = (out / 'export.log').read_text(encoding='utf-8', errors='replace')
     if code or re.search(r'^(ERROR:|SCRIPT ERROR:)', content, re.M):
         raise RuntimeError('Web export failed')
+    if check_exported_transition_textures(project, engine, build / 'index.pck', out):
+        raise RuntimeError('Web export transition texture check failed; see transition-textures.log')
     identity = out / 'build-identity.json'
     subprocess.run([sys.executable, str(project / 'tools/stamp-build-identity.py'), str(build), revision(), str(identity)], check=True)
     # A kernel-selected port avoids interfering with another developer's server.

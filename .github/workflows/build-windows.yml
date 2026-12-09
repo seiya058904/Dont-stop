@@ -85,6 +85,13 @@ jobs:
           echo "EXE=$exe" >> $env:GITHUB_ENV
           echo "PCK=$pck" >> $env:GITHUB_ENV
 
+      - name: Check exported Windows transition textures
+        shell: pwsh
+        run: |
+          $probe = Join-Path $env:GITHUB_WORKSPACE "$env:PROJECT_PATH/tests/CheckExportedTransitionTextures.gd"
+          & $env:GODOT --headless --path (Split-Path -LiteralPath $env:PCK) --script $probe -- $env:PCK
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Package ZIP and SHA-256
         shell: pwsh
         run: |

@@ -164,6 +164,14 @@ jobs:
           # asserts it is really there instead of copying a second copy in.
           test -s "$PROJECT_PATH/build/web/index.icon.png"
 
+      - name: Check exported Web transition textures
+        if: steps.scope.outputs.game == 'true'
+        shell: bash
+        run: |
+          pack="$PWD/$PROJECT_PATH/build/web/index.pck"
+          "$GODOT" --headless --path "$(dirname "$pack")" \
+            --script "$PWD/$PROJECT_PATH/tests/CheckExportedTransitionTextures.gd" -- "$pack"
+
       - name: Stamp build identity (commit SHA + artifact digest)
         id: identity
         if: steps.scope.outputs.game == 'true'
