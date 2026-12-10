@@ -56,28 +56,46 @@ static func geometry(kind: String, direction: Vector2, radius: float, length: fl
 		return cache
 	cache.clear(); cache.key = key
 	if B11Probe.enabled: B11Probe.telegraph_cache_rebuilds += 1
-	var normal = direction.orthogonal()*width
-	cache.box = PackedVector2Array([-normal,direction*length-normal,direction*length+normal,normal])
-	cache.sides = PackedVector2Array([-normal,direction*length-normal,normal,direction*length+normal])
-	var cone = PackedVector2Array([Vector2.ZERO])
-	var count = segments(radius,angle*2)
-	for i in count: cone.append(direction.rotated(lerpf(-angle,angle,i/float(count-1)))*radius)
-	cache.cone = cone
-	cone.append(Vector2.ZERO); cache.cone_edge = cone
-	var sector = PackedVector2Array([Vector2.ZERO])
-	count = segments(length,sweep)
-	for i in count: sector.append(direction.rotated(sweep*i/float(count-1))*length)
-	cache.sector = sector
-	var ring = PackedVector2Array()
-	count = segments(radius)
-	for i in count: ring.append(Vector2.RIGHT.rotated(TAU*i/float(count-1))*radius)
-	cache.ring = ring
-	var marks = PackedVector2Array()
-	for i in 4:
-		var dir = Vector2.RIGHT.rotated(i*PI/2)
-		marks.append(dir*4); marks.append(dir*9)
-	cache.marks = marks
+	# Keep only the geometry the current painter can submit. Turning beams
+	# invalidate this cache every tick, but never draw a cone or radius ring.
+	match kind:
+		"line", "charge":
+			var normal := direction.orthogonal()*width
+			var end := direction*length
+			cache.box = PackedVector2Array([-normal,end-normal,end+normal,normal])
+			cache.sides = PackedVector2Array([-normal,end-normal,normal,end+normal])
+			if sweep != 0.0:
+				var count: int = segments(length,sweep)
+				var sector := PackedVector2Array()
+				sector.resize(count+1)
+				for i in count: sector[i+1] = direction.rotated(sweep*i/float(count-1))*length
+				cache.sector = sector
+		"cone":
+			var count: int = segments(radius,angle*2)
+			var cone := PackedVector2Array()
+			cone.resize(count+1)
+			for i in count: cone[i+1] = direction.rotated(lerpf(-angle,angle,i/float(count-1)))*radius
+			cache.cone = cone
+			cone.append(Vector2.ZERO)
+			cache.cone_edge = cone
+		_:
+			var count: int = segments(radius)
+			var ring := PackedVector2Array()
+			ring.resize(count)
+			for i in count: ring[i] = Vector2.RIGHT.rotated(TAU*i/float(count-1))*radius
+			cache.ring = ring
 	return cache
+
+static var _marks := _make_marks()
+
+static func _make_marks() -> PackedVector2Array:
+	var marks := PackedVector2Array()
+	for i in 4:
+		var direction := Vector2.RIGHT.rotated(i*PI/2)
+		marks.append(direction*4)
+		marks.append(direction*9)
+	return marks
+
 static func paint(canvas: Node2D, kind: String, direction: Vector2, radius: float, length: float, width: float, angle: float, progress: float, active: bool, sweep = 0.0, cache: Dictionary = {}, detail = true, style := "generic"):
 	## B11.2 test-only: `iso_td_decor` drops the DECORATIVE ink only - the charge arrows, the cone's
 	## aim dash, the sweep preview, the summon buds, the poison wobble and bubbles, the detonate
@@ -181,7 +199,7 @@ static func paint(canvas: Node2D, kind: String, direction: Vector2, radius: floa
 				var at: Vector2 = axis*(4+(1-p)*7)
 				canvas.draw_line(at,at+axis*3,edge,2,true)
 		elif decor:
-			canvas.draw_multiline(shape.marks,edge,1.4,true)
+			canvas.draw_multiline(_marks,edge,1.4,true)
 	# Common origin charge halo, never an opaque screen flash.
 	if detail_ink or kind == "summon": canvas.draw_arc(Vector2.ZERO,5+4*p,0,TAU,segments(5+4*p),edge,1.4,true)
 	if B11Probe.enabled: B11Probe.telegraph_draw_usec += Time.get_ticks_usec()-t0

@@ -9,6 +9,7 @@ function validateCompletion(proof, requested) {
  let ticks = 0;
  for (const [i, round] of proof.rounds.entries()) {
   if (round.round !== i + 1 || !Number.isInteger(round.effective_ticks) || round.effective_ticks <= 0 || !Number.isFinite(round.combat_s) || round.combat_s <= 0) return false;
+  if (proof.boss_cycles_required === true && round.boss_cycle_complete !== true) return false;
   if (Math.abs(round.combat_s - round.effective_ticks / proof.physics_hz) > 0.001) return false;
   seconds += round.combat_s;
   ticks += round.effective_ticks;
