@@ -74,12 +74,19 @@ func _ready():
 	p.set_process(false)
 	B11Probe.enabled = true
 	var mirrors_before = B11Probe.shot_fog_mirrors
-	p._physics_process(0.01); p._physics_process(0.01)
+	p._physics_process(0.01)
+	var fog_start: Vector2 = p.global_position
+	var fog_tip: Vector2 = fog_start + p.velocity.normalized() * 14.0
+	p._physics_process(0.01)
 	check(is_equal_approx(p.life,0.02) and p.position.x > 10005,"all physics substeps advance lifetime and displacement")
 	check(p._ink_dirty and B11Probe.shot_fog_mirrors == mirrors_before,"physics substeps defer only drawing submissions")
 	check(p._fog_position.x > 10002 and p._fog_position.x < p.position.x,"latest original pre-sweep fog position retained")
 	p._process(0.0)
 	check(not p._ink_dirty and B11Probe.shot_fog_mirrors == mirrors_before+1,"one display update submits latest necessary warning")
+	var fog_layer = FogPierce.instance()
+	check(fog_layer != null and fog_layer.canvas.entries.any(
+		func(entry): return entry.kind == "line" and entry.a == fog_start and entry.b == fog_tip),
+		"the fog warning uses the exact pre-sweep endpoints")
 	p._process(0.0)
 	check(B11Probe.shot_fog_mirrors == mirrors_before+1,"no duplicate warning without a new physics step")
 	B11Probe.enabled = false

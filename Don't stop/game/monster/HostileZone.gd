@@ -26,6 +26,7 @@ var profiling = false
 var geometry_cache: Dictionary = {}
 var visual_clock = 0.0
 var ray_clock = 0.0
+var wall_query: PhysicsRayQueryParameters2D
 var previous_active = false
 var last_ray_origin = Vector2.INF
 ## B11.2 repaint gate state: the detail budget this zone was last DRAWN with, and the origin it was
@@ -118,13 +119,15 @@ func _physics_process(delta):
 			if cost > B11Probe.zone_step_usec_worst: B11Probe.zone_step_usec_worst = cost
 func step(delta):
 	if epoch != LevelServer.epoch or LevelServer.state != "COMBAT": queue_free(); return
-	if owner_ref and (not is_instance_valid(owner_ref.get_ref()) or owner_ref.get_ref().is_die): queue_free(); return
+	if owner_ref:
+		var owner = owner_ref.get_ref()
+		if not is_instance_valid(owner) or owner.is_die: queue_free(); return
 	elapsed += delta
-	# `sweep_t` is hoisted out of the branch below because the repaint gate further down also needs
-	# it: a lane that is still TURNING changes its ink every tick and must keep the full cadence.
-	var sweep_t := 0.0
-	if mode in ["line","charge"]:
-		sweep_t = clampf((elapsed-warning)/maxf(duration,0.01),0,1)
+	var lane: bool = mode == "line" or mode == "charge"
+	var sweeping := false
+	var origin := global_position
+	if lane:
+		var sweep_t := clampf((elapsed-warning)/maxf(duration,0.01),0,1)
 		direction = initial_direction.rotated(sweep_t*sweep)
 		ray_clock -= delta
 		# The clip answer is a pure function of (origin, direction, maximum length) against STATIC
@@ -136,15 +139,19 @@ func step(delta):
 		# turns re-raycast the same frozen segment on every physics frame of its entire active
 		# window for an answer that provably could not change. Full-rate clipping is retained where
 		# it means something: the activation edge, a turning lane, and a moving origin.
-		var turning := sweep != 0.0 and sweep_t > 0.0 and sweep_t < 1.0
+		sweeping = sweep != 0.0 and sweep_t > 0.0 and sweep_t < 1.0
 		var activation_edge: bool = elapsed >= warning and elapsed-delta < warning
-		if ray_clock <= 0 or turning or activation_edge or global_position != last_ray_origin:
-			var query = PhysicsRayQueryParameters2D.create(global_position,global_position+direction*maximum_length,2147483648)
-			var hit = get_world_2d().direct_space_state.intersect_ray(query)
+		if ray_clock <= 0 or sweeping or activation_edge or origin != last_ray_origin:
+			if wall_query == null:
+				wall_query = PhysicsRayQueryParameters2D.new()
+				wall_query.collision_mask = 2147483648
+			wall_query.from = origin
+			wall_query.to = origin+direction*maximum_length
+			var hit = get_world_2d().direct_space_state.intersect_ray(wall_query)
 			if profiling: profile_stats.raycasts += 1
 			if B11Probe.enabled: B11Probe.raycasts += 1
-			length = global_position.distance_to(hit.position) if not hit.is_empty() else maximum_length
-			last_ray_origin = global_position; ray_clock = 0.1
+			length = origin.distance_to(hit.position) if not hit.is_empty() else maximum_length
+			last_ray_origin = origin; ray_clock = 0.1
 		elif B11Probe.enabled and elapsed >= warning:
 			B11Probe.raycasts_skipped += 1
 	# The detail budget is a presentation decision shared by the repaint gate below and by the
@@ -157,7 +164,6 @@ func step(delta):
 	full_detail = budget_live <= DETAIL_BUDGET
 	visual_clock -= delta
 	var active: bool = activated
-	var sweeping := sweep != 0.0 and sweep_t > 0.0 and sweep_t < 1.0
 	# Only decorative warning motion is sampled at 30 Hz; the final 150 ms, activation edge and
 	# damaging/sweeping geometry keep the physics cadence.
 	#
@@ -171,20 +177,20 @@ func step(delta):
 	# whose origin moved, and a detail-budget flip all DO change the ink and keep the full cadence.
 	# Everything else stops repainting until it changes or is freed, and because the ink is retained
 	# the player still sees it.
-	var frozen: bool = elapsed >= warning and active == previous_active and not sweeping and full_detail == previous_detail and global_position == last_draw_origin
+	var frozen: bool = elapsed >= warning and active == previous_active and not sweeping and full_detail == previous_detail and origin == last_draw_origin
 	if not frozen and (visual_clock <= 0 or active != previous_active or elapsed >= warning-0.15):
 		queue_redraw(); visual_clock = 1.0/30.0
 		if profiling: profile_stats.redraw_requests += 1
 	previous_active = active
 	previous_detail = full_detail
-	last_draw_origin = global_position
+	last_draw_origin = origin
 	# A lane that starts beyond the light still has to announce its direction. That is a per-tick
 	# piece of INFORMATION, not ink, so it is emitted here on every physics tick instead of from
 	# `_draw()`: keeping it in `_draw()` tied it to the repaint cadence, and a frozen lane's mirrored
 	# direction would then vanish on every frame it did not repaint, because FogPierceCanvas clears
 	# its entries each time it is drawn.
-	if pierce and mode in ["line","charge"]:
-		preload("res://game/map/FogPierce.gd").push_line(global_position,global_position+direction*length,Color(1,0.66,0.22,0.55 if not activated else 0.85),3.0 if activated else 2.0)
+	if pierce and lane:
+		preload("res://game/map/FogPierce.gd").push_line(origin,origin+direction*length,Color(1,0.66,0.22,0.55 if not activated else 0.85),3.0 if activated else 2.0)
 	if elapsed < warning:
 		if fair_gate and damage > 0 and _footprint_visible(): visible_warning += delta
 		return
@@ -212,10 +218,14 @@ func step(delta):
 		active_clock += tick
 		var target = Utils.player
 		if is_instance_valid(target) and not target.is_dead:
-			var offset = target.global_position-global_position
-			var inside = offset.length() <= radius
-			if mode in ["line","charge"]: inside = Geometry2D.get_closest_point_to_segment(target.global_position,global_position,global_position+direction*length).distance_to(target.global_position) <= width+6
-			elif mode == "cone": inside = offset.length() <= radius and absf(direction.angle_to(offset)) <= angle
+			var target_position: Vector2 = target.global_position
+			var inside: bool
+			if lane:
+				inside = Geometry2D.get_closest_point_to_segment(target_position,origin,origin+direction*length).distance_to(target_position) <= width+6
+			else:
+				var offset := target_position-origin
+				inside = offset.length() <= radius
+				if inside and mode == "cone": inside = absf(direction.angle_to(offset)) <= angle
 			if damage > 0 and inside and Combat.clear_line(global_position,target.global_position):
 				target.onHit(damage,owner_ref.get_ref() if owner_ref else null,1.0,mode); hit_count += 1
 				if B11Probe.enabled: B11Probe.zone_hits += 1

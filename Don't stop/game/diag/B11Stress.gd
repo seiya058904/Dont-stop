@@ -665,7 +665,7 @@ func run() -> void:
 	while _total_combat_s < float(seconds) and not measurement_timeout:
 		var before := _total_combat_s
 		await _one_round()
-		if _total_combat_s <= before or (scenario == "P" and not _pressure_measurement_valid()):
+		if _total_combat_s <= before or (scenario == "P" and not _pressure_measurement_valid()) or (_observes_boss_cycle() and not boss_complete):
 			measurement_timeout = true
 			break
 	Input.action_release("shoot")
@@ -837,6 +837,7 @@ func _sample_round() -> void:
 	_sample_tick_start = Engine.get_physics_frames()
 	_effective_tick = 0
 	_next_amp_tick = 1
+	if _observes_boss_cycle(): _reset_boss_round()
 	_driver_active = true
 	_apply_existing_pressure_diagnostics()
 	_release_until_tick = 10
@@ -1025,6 +1026,7 @@ func _sample_round() -> void:
 	round_s = float(_effective_tick)/Engine.physics_ticks_per_second
 	_total_combat_s += round_s
 	_completed_rounds.append({"round":round_index,"effective_ticks":_effective_tick,"combat_s":round_s,"epoch":_round_contexts[-1].epoch})
+	if _observes_boss_cycle(): _completed_rounds[-1]["boss_cycle_complete"] = boss_complete
 	print("[stress] round=%d end state=%s round_s=%.1f total_s=%.1f" % [
 		round_index,LevelServer.state,round_s,_total_combat_s])
 
@@ -1186,8 +1188,27 @@ func _drive_movement(now: int) -> void:
 		if step == int(pair[1]): Input.action_press(pair[0])
 		else: Input.action_release(pair[0])
 
+func _observes_boss_cycle() -> bool:
+	return stage == 40 and (label.begins_with("presentation") or label.begins_with("b19-"))
+
+func _reset_boss_round() -> void:
+	# A 150-second sample can span multiple complete encounters. An earlier
+	# boss must never satisfy the next round's terminal condition.
+	boss_complete = false
+	presentation_boss_phase = ""
+	presentation_boss_entry.clear()
+	presentation_boss_hold = false
+	presentation_ultimate_count = -1
+	_boss_ready_tick = -1
+	_phase_satisfied_tick = -1
+	_boss_gate_phase = ""
+	_safe_active = false
+	_safe_phase3_seen = false
+	_safe_phase3_finished_emitted = -1
+	_safe_peak_shots = 0
+
 func _observe_boss_tick() -> void:
-	if stage == 40 and LevelServer.get_boss() != null and (label.begins_with("presentation") or label.begins_with("b19-")):
+	if _observes_boss_cycle():
 		# Optional full-phase observation uses the established test-only aim hook.
 		# Real weapon fire and real boss AI still decide all HP and transitions.
 		var boss = LevelServer.get_boss()
@@ -1498,14 +1519,17 @@ func _pressure_measurement_valid() -> bool:
 	return scenario == "P" and _pressure_target_tick >= 0 and _pressure_phase == PRESSURE_STEADY and _pressure_steady_seconds >= float(seconds) and _pressure_steady_samples > 0 and _enemy_count_mismatches == 0
 
 func _completion_valid() -> bool:
-	return not measurement_timeout and _total_combat_s >= float(seconds) and not _completed_rounds.is_empty() and _observation_frames > 0 and (scenario != "P" or _pressure_measurement_valid())
+	return not measurement_timeout and _total_combat_s >= float(seconds) \
+		and not _completed_rounds.is_empty() and _observation_frames > 0 \
+		and (scenario != "P" or _pressure_measurement_valid()) \
+		and (not _observes_boss_cycle() or _completed_rounds.all(func(round): return round.boss_cycle_complete))
 
 ## The whole point of the run: the same frame pool split by WHAT WAS HAPPENING on each frame. If
 ## the stutter is a burst, the conditioned rows separate from the unconditioned ones here; if it is
 ## not, they do not - and that is the answer either way.
 func _dump() -> void:
 	_remember_spawn_stats()
-	print("[stress-completion] ",JSON.stringify({"valid":_completion_valid(),"requested_s":seconds,"combat_s":_total_combat_s,"physics_hz":Engine.physics_ticks_per_second,"rounds":_completed_rounds,"observation_frames":_observation_frames,"timeout":measurement_timeout}))
+	print("[stress-completion] ",JSON.stringify({"valid":_completion_valid(),"requested_s":seconds,"combat_s":_total_combat_s,"physics_hz":Engine.physics_ticks_per_second,"rounds":_completed_rounds,"observation_frames":_observation_frames,"timeout":measurement_timeout,"boss_cycles_required":_observes_boss_cycle()}))
 	if not presentation_boss_log.is_empty(): print("[stress-boss] ",JSON.stringify(presentation_boss_log))
 	# Optional post-run evidence only: no allocation/serialization in measured frames.
 	# Retain the existing B11 summaries; consumers can derive an exact warm window.

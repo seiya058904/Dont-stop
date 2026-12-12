@@ -170,6 +170,7 @@ if (location.hostname === "seiya058904.github.io" && !document.querySelector("sc
 		// load now keeps the cover up, says so, and offers a retry, and a notice
 		// that arrives later is still honoured.
 		const STALL_WINDOW_MS = 45000;
+		const MENU_TRACE_MS = 10000;
 		const state = window.__dontStopState = {
 			contract: 'dontstop-shell/3',
 			hookNames: [HOOK_READY, HOOK_FAILED, HOOK_STAGE],
@@ -208,51 +209,78 @@ if (location.hostname === "seiya058904.github.io" && !document.querySelector("sc
 		let engineStarted = false;
 		let readyReported = false;
 		let stallTimer = null;
-		let frameTraceActive = true;
+		let frameTraceRequest = null;
+		let frameTraceTimer = null;
+		let longTaskObserver = null;
+
+		function collectLongTasks(entries) {
+			const frame = state.frame;
+			for (const entry of entries) {
+				if (frame.menuVisibleAt !== null && entry.startTime > frame.menuVisibleAt + MENU_TRACE_MS) continue;
+				frame.longTasks.push({start_ms: entry.startTime, duration_ms: entry.duration});
+			}
+		}
+
+		function startFrameTrace(buffered = false) {
+			if (frameTraceRequest !== null) return;
+			state.frame.lastAt = null;
+			frameTraceRequest = requestAnimationFrame(sampleFrame);
+			if (!window.PerformanceObserver) return;
+			try {
+				const observer = new PerformanceObserver(function (list) { collectLongTasks(list.getEntries()); });
+				observer.observe({type: 'longtask', buffered});
+				longTaskObserver = observer;
+			} catch (ignored) {}
+		}
+
+		function stopFrameTrace() {
+			if (frameTraceRequest !== null) cancelAnimationFrame(frameTraceRequest);
+			if (frameTraceTimer !== null) clearTimeout(frameTraceTimer);
+			frameTraceRequest = frameTraceTimer = null;
+			if (longTaskObserver !== null) {
+				collectLongTasks(longTaskObserver.takeRecords());
+				longTaskObserver.disconnect();
+				longTaskObserver = null;
+			}
+		}
+
+		function finishFrameTrace() {
+			stopFrameTrace();
+			const frame = state.frame;
+			const sorted = frame.menuGaps.slice().sort(function (a, b) { return a - b; });
+			const percentile = function (fraction) {
+				if (!sorted.length) return -1;
+				return sorted[Math.max(0, Math.min(sorted.length - 1, Math.ceil(sorted.length * fraction) - 1))];
+			};
+			frame.summary = {
+				samples: sorted.length,
+				p95_ms: percentile(0.95), p99_ms: percentile(0.99),
+				max_ms: sorted.length ? sorted[sorted.length - 1] : -1,
+				over50: sorted.filter(function (v) { return v > 50; }).length,
+				over100: sorted.filter(function (v) { return v > 100; }).length,
+				over250: sorted.filter(function (v) { return v > 250; }).length,
+				over1000: sorted.filter(function (v) { return v > 1000; }).length,
+			};
+			log('startup-frame-summary ' + JSON.stringify(frame.summary));
+		}
 
 		function sampleFrame(now) {
-			if (!frameTraceActive) return;
 			const frame = state.frame;
 			if (frame.lastAt !== null) {
 				const gap = now - frame.lastAt;
 				frame.allGaps.push(gap);
-				if (frame.menuVisibleAt !== null && now <= frame.menuVisibleAt + 10000) {
+				if (frame.menuVisibleAt !== null && now <= frame.menuVisibleAt + MENU_TRACE_MS) {
 					frame.menuGaps.push(gap);
 				}
 			}
 			frame.lastAt = now;
-			if (frame.menuVisibleAt !== null && now >= frame.menuVisibleAt + 10000) {
-				const sorted = frame.menuGaps.slice().sort(function (a, b) { return a - b; });
-				const percentile = function (fraction) {
-					if (!sorted.length) return -1;
-					return sorted[Math.max(0, Math.min(sorted.length - 1, Math.ceil(sorted.length * fraction) - 1))];
-				};
-				frame.summary = {
-					samples: sorted.length,
-					p95_ms: percentile(0.95), p99_ms: percentile(0.99),
-					max_ms: sorted.length ? sorted[sorted.length - 1] : -1,
-					over50: sorted.filter(function (v) { return v > 50; }).length,
-					over100: sorted.filter(function (v) { return v > 100; }).length,
-					over250: sorted.filter(function (v) { return v > 250; }).length,
-					over1000: sorted.filter(function (v) { return v > 1000; }).length,
-				};
-				frameTraceActive = false;
-				log('startup-frame-summary ' + JSON.stringify(frame.summary));
+			if (frame.menuVisibleAt !== null && now >= frame.menuVisibleAt + MENU_TRACE_MS) {
+				finishFrameTrace();
 				return;
 			}
-			requestAnimationFrame(sampleFrame);
+			frameTraceRequest = requestAnimationFrame(sampleFrame);
 		}
-		requestAnimationFrame(sampleFrame);
-		if (window.PerformanceObserver) {
-			try {
-				const longTaskObserver = new PerformanceObserver(function (list) {
-					list.getEntries().forEach(function (entry) {
-						state.frame.longTasks.push({start_ms: entry.startTime, duration_ms: entry.duration});
-					});
-				});
-				longTaskObserver.observe({type: 'longtask', buffered: true});
-			} catch (ignored) {}
-		}
+		startFrameTrace(true);
 
 		function setStatus(text, busy) {
 			statusEl.textContent = text;
@@ -288,6 +316,10 @@ if (location.hostname === "seiya058904.github.io" && !document.querySelector("sc
 			state.overlayRemovedAt = performance.now();
 			if (reason === 'game-reported-ready' && state.frame.menuVisibleAt === null) {
 				state.frame.menuVisibleAt = state.overlayRemovedAt;
+				startFrameTrace();
+				// Background tabs may suspend rAF. Retire the startup observer even
+				// if no frame arrives to finish the normal sample window.
+				frameTraceTimer = setTimeout(finishFrameTrace, MENU_TRACE_MS + 100);
 			}
 			log('revealing the running game (' + reason + ') at ' + Math.round(state.overlayRemovedAt) + 'ms');
 			frameEl.classList.add('gone');
@@ -310,11 +342,12 @@ if (location.hostname === "seiya058904.github.io" && !document.querySelector("sc
 			// Progress resumed: a stall hint from an earlier quiet interval is no
 			// longer true, so it is withdrawn instead of sitting there while the game
 			// is demonstrably still loading.
-			if (state.stallWarnedAt !== null) {
+			if (state.outcome === 'stalled') {
 				errEl.style.display = 'none';
 				retryEl.style.display = 'none';
 				state.outcome = 'pending';
 				setStatus('正在准备…', true);
+				startFrameTrace();
 			}
 			armStallCheck();
 		}
@@ -328,6 +361,7 @@ if (location.hostname === "seiya058904.github.io" && !document.querySelector("sc
 				state.outcome = 'stalled';
 				state.stallWarnedAt = performance.now();
 				state.stallWarnings += 1;
+				stopFrameTrace();
 				log('no progress for ' + idle + 'ms; keeping the cover and offering a retry');
 				setStatus('仍在准备出发… ' + Math.round(idle / 1000) + ' 秒没有新进展', true);
 				errEl.textContent = '加载比预期慢：游戏仍在尝试载入，画面会保持在这里。可以继续等待，' +
@@ -342,6 +376,7 @@ if (location.hostname === "seiya058904.github.io" && !document.querySelector("sc
 		function showError(message) {
 			if (fatal || revealed) return;
 			fatal = true;
+			stopFrameTrace();
 			frameEl.classList.add('failed');
 			if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
 			log('fatal: ' + message);
