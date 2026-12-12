@@ -127,9 +127,6 @@ func _run() -> void:
 	for i in 6:
 		await get_tree().process_frame
 	_warm_canvas.queue_free()
-	# Warm the cold first-shot Canvas pipelines under the Windows loading scene.
-	if OS.has_feature("windows") and DisplayServer.get_name() != "headless":
-		await _prepare_first_shot()
 	# Web evidence: the very first audio voice (player or 2D panner) costs
 	# ~100-140 ms in Chromium, which lands exactly on the first shot. Warm the
 	# voice pipeline with an inaudible (-80 dB) playback, then stop it.
@@ -417,11 +414,6 @@ var _web_first_shot_prepared := false
 func prepare_web_first_shot() -> void:
 	if not OS.has_feature("web") or _web_first_shot_prepared: return
 	Utils.startup_mark("first-shot-prepare-start")
-	await _prepare_first_shot()
-	_web_first_shot_prepared = true
-	Utils.startup_mark("first-shot-prepare-done")
-
-func _prepare_first_shot() -> void:
 	await RenderingServer.frame_post_draw
 	var canvas := CanvasLayer.new()
 	canvas.layer = 0
@@ -430,7 +422,7 @@ func _prepare_first_shot() -> void:
 	light.texture = load("res://Sprites/light2.png")
 	light.position = Vector2(32,32)
 	canvas.add_child(light)
-	# Warm the lit, positive-width line used by WeaponIdle.draw_action.
+	# WeaponIdle.draw_action's positive-width draw_line => lit USE_PRIMITIVE.
 	var primitive = load("res://game/diag/WarmupCanvas.gd").new()
 	primitive.draw_kind = 0
 	primitive.position = Vector2(16,16)
@@ -488,3 +480,5 @@ func _prepare_first_shot() -> void:
 	await get_tree().process_frame
 	canvas.queue_free()
 	await RenderingServer.frame_post_draw
+	_web_first_shot_prepared = true
+	Utils.startup_mark("first-shot-prepare-done")
