@@ -13,5 +13,4 @@
 - **Web 持久性红线**：仅 IndexedDB 事务提交且回读快照一致才算保存成功；失败保留 dirty 并提供重试/导出，严禁将 MEMFS 写/sync 等同持久化。`creating_new_save` 为串行锁定事务，确认或回滚前拒绝所有写入。
 - **动态转场纹理**：`SceneManager` 运行时拼接纹理路径，导出后由 `CheckExportedTransitionTextures.gd` 验证资源可加载。
 - **清理保护边界**：删除前逐项核验路径；严禁误删正式素材与 `.import`、权威文档/证据/溯源、测试夹具、`PLAY_GAME.bat`/`PLAY_WEB.bat`、根目录 `archive/` 及存档恢复文件（`.previous`、`.recovery`、`.recovered-*`）。
-- **线上身份**：发布验收按 release Skill 核对线上部署和回下载产物。
-- **变更与授权**：完成前跑 `git diff --check`；打 tag 须获明确授权。
+- 打 tag 须获明确授权。
