@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://seiya058904.github.io/Dont-stop/">
-    <img src="docs/readme-cover.svg" width="100%" alt="DON’T STOP — illustrated project cover" />
+    <img src="docs/readme-cover.svg" width="100%" alt="Don&#x27;t Stop — A last opening in a swarm of pixel silhouettes." />
   </a>
 </p>
 
@@ -29,7 +29,7 @@
 
 <p align="center">
   <sub>GODOT 4 &nbsp;·&nbsp; TOP-DOWN COMBAT &nbsp;·&nbsp; 24 WEAPONS &nbsp;·&nbsp; 30 CORE ENCOUNTERS + HELL STAGES</sub><br>
-  <sub>WEB + WINDOWS x64 &nbsp;·&nbsp; CURRENT RELEASE v1.3.6</sub>
+  <sub>WEB + WINDOWS x64 &nbsp;·&nbsp; CURRENT RELEASE v1.3.7</sub>
 </p>
 
 <p align="center">
@@ -127,12 +127,12 @@ The desktop game is designed for mouse and keyboard. The Web build may behave di
       <h3>🖥️ Windows — Native Build</h3>
       <p><sub>WINDOWS x64 · RELEASE ZIP</sub></p>
       <p>Download the published Windows archive, extract it, and launch the packaged game from the extracted files.</p>
-      <p><strong><a href="https://github.com/seiya058904/Dont-stop/releases/tag/v1.3.6">⬇️ Get v1.3.6 →</a></strong></p>
+      <p><strong><a href="https://github.com/seiya058904/Dont-stop/releases/tag/v1.3.7">⬇️ Get v1.3.7 →</a></strong></p>
     </td>
   </tr>
 </table>
 
-The [**v1.3.6 release**](https://github.com/seiya058904/Dont-stop/releases/tag/v1.3.6) also includes a **Web ZIP** and separate SHA-256 checksum files. A downloaded Godot Web export should be served through an appropriate local HTTP server; the live Pages URL is the simplest way to play online.
+The [**v1.3.7 release**](https://github.com/seiya058904/Dont-stop/releases/tag/v1.3.7) also includes a **Web ZIP** and separate SHA-256 checksum files. A downloaded Godot Web export should be served through an appropriate local HTTP server; the live Pages URL is the simplest way to play online.
 
 ### 🔒 A Note About Saves
 
@@ -184,7 +184,7 @@ For broader product changes, documented tiers include `verify-web`, `verify-nati
 
 The release workflow preserves **the same tested Web artifact** through verification and deployment, and checks the deployed build's identity. Historical test results are evidence for their particular code and asset hashes, not blanket proof for all later revisions.
 
-**Further reading:** [Repository guidance](AGENTS.md) · [Godot project play guide](Don't%20stop/README-PLAY.md) · [Current v1.3.6 release record](Don't%20stop/docs/iteration/release-v1.3.6.md) · [Presentation and performance work](Don't%20stop/docs/iteration/deep-pass.md)
+**Further reading:** [Repository guidance](AGENTS.md) · [Godot project play guide](Don't%20stop/README-PLAY.md) · [v1.3.6 release record](Don't%20stop/docs/iteration/release-v1.3.6.md) · [Presentation and performance work](Don't%20stop/docs/iteration/deep-pass.md)
 
 </details>
 

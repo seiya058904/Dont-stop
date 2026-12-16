@@ -1,22 +1,232 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="cover-title cover-desc">
-  <title id="cover-title">Dont-stop — illustrated project cover</title>
-  <desc id="cover-desc">Keep moving. Make every shot count. A decorative vector illustration accompanies the project title.</desc>
-  <rect width="1200" height="360" rx="24" fill="#101D2B"/>
-  <path d="M56 70h38" stroke="#F0B665" stroke-width="4" stroke-linecap="round"/>
-  <text x="110" y="76" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F0B665" letter-spacing="2">A TOP-DOWN SURVIVAL SHOOTER</text>
-  <text x="56" y="174" font-family="Arial, Helvetica, sans-serif" font-size="65" font-weight="700" fill="#F6EDDF" letter-spacing="0">DON’T STOP</text>
-  
-  <text x="58" y="220" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#F6EDDF" letter-spacing="0">Keep moving. Make every shot count.</text>
-  <text x="58" y="315" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#F0B665" letter-spacing="2">MOVE · FIGHT · ADAPT · GO AGAIN</text>
-  <g transform="translate(749 28)">
-  <path d="M31 40h332v230H31Z" fill="#172637" stroke="#354255"/>
-  <path d="M31 98h332M31 155h332M31 212h332M86 40v230M141 40v230M196 40v230M251 40v230M306 40v230" stroke="#263447"/>
-  <path d="M85 213Q128 154 186 166T295 95" fill="none" stroke="#798592" stroke-width="2" stroke-dasharray="7 8"/>
-  <circle cx="172" cy="166" r="28" fill="#F0B665" opacity=".14"/>
-  <circle cx="172" cy="166" r="12" fill="#F9C27B"/><path d="M179 161l21-14" stroke="#F9C27B" stroke-width="8" stroke-linecap="round"/>
-  <path d="M221 137l12-8M242 123l12-8" stroke="#FFE2B7" stroke-width="3"/>
-  <path d="M287 76l12 19-12 19-12-19Z" fill="#EC765C"/><path d="M85 87l11 17-11 17-11-17Z" fill="#EC765C"/><path d="M289 210l11 17-11 17-11-17Z" fill="#EC765C"/>
-  <circle cx="287" cy="95" r="27" fill="none" stroke="#EC765C" stroke-width="2"/><path d="M287 60v15M287 115v15M252 95h15M307 95h15" stroke="#EC765C" stroke-width="2"/>
-  <path d="M15 40V24h29M350 286h29v-20" fill="none" stroke="#F0B665" stroke-width="3"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+<title id="title">Don't Stop</title>
+<desc id="desc">A last opening in a swarm of pixel silhouettes.</desc>
+<defs>
+<g id="mob">
+<path fill="#ff4424" d="M-13-10H-8V-15H10V-10H15V6H10V13H-11V7H-16V-5H-13Z"/>
+<path fill="#121122" d="M-9-3H-3V4H-9ZM4-3H10V4H4Z"/>
+</g>
+</defs>
+<rect x="0" y="0" width="1200" height="520" rx="0" fill="#121122"/>
+<use xlink:href="#mob" transform="translate(634.9 12.4) rotate(-15.2) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(686.8 19) rotate(-8.9) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(722.8 2.8) rotate(24) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(777.3 15.5) rotate(18.8) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(823 18.5) rotate(-0.3) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(852.3 7.8) rotate(3.3) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(904 10.1) rotate(-10.8) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(950.8 13.8) rotate(-0.1) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(984.3 2.1) rotate(-5.3) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(1029.8 6.2) rotate(23.4) scale(1)"/>
+<use xlink:href="#mob" transform="translate(1079.5 5.7) rotate(15.9) scale(1)"/>
+<use xlink:href="#mob" transform="translate(1122.9 6.6) rotate(12.6) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(1159.7 18.8) rotate(-13.5) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(1211.4 4.2) rotate(16.3) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(636.6 54.9) rotate(-19.5) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(683.1 42.6) rotate(-13.5) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(728.1 46.3) rotate(-0.5) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(770.3 58) rotate(-0.9) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(822.5 43.4) rotate(21.8) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(861.1 47.9) rotate(23.8) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(897.4 56.1) rotate(-6.8) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(950.2 43.2) rotate(22.8) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(992.3 60.9) rotate(2.7) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(1043.9 60.9) rotate(16.4) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(1085.7 45.5) rotate(15.4) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(1115.7 47.1) rotate(12.1) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(1158.2 55.5) rotate(-12.7) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(600.3 98.8) rotate(-16.4) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(639.7 85.5) rotate(8.5) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(689.3 99.1) rotate(-2.3) scale(0.5)"/>
+<use xlink:href="#mob" transform="translate(721.9 86.7) rotate(17.8) scale(0.5)"/>
+<use xlink:href="#mob" transform="translate(778.1 98) rotate(-8.9) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(943.8 86.6) rotate(-4.7) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(999.1 87.8) rotate(11.1) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(1027.8 90.5) rotate(5.6) scale(0.5)"/>
+<use xlink:href="#mob" transform="translate(1073.3 93.5) rotate(16.6) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(1202.1 95) rotate(-11.4) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(1249.8 87.2) rotate(15.6) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(590.3 131.2) rotate(0.8) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(635.6 131) rotate(-17.7) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(675.5 133) rotate(20.5) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(729.2 138.2) rotate(7.5) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(1130.1 131.5) rotate(1.1) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(1161.7 127.4) rotate(16.6) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(1214.3 141.4) rotate(21.2) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(1249.2 140.5) rotate(-18.7) scale(0.5)"/>
+<use xlink:href="#mob" transform="translate(552.2 183.3) rotate(3.3) scale(1)"/>
+<use xlink:href="#mob" transform="translate(586.5 180.3) rotate(-13.4) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(645.2 184.7) rotate(-0.1) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(682.4 174.4) rotate(7.7) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(720.7 169.8) rotate(-16.2) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(1035.1 168.9) rotate(-9.7) scale(1)"/>
+<use xlink:href="#mob" transform="translate(1078.6 173) rotate(-6) scale(0.5)"/>
+<use xlink:href="#mob" transform="translate(1118.9 176.7) rotate(-15.8) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(1165.6 173.4) rotate(-13.6) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(1206.8 172) rotate(14.1) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(1253.2 184.7) rotate(16.7) scale(1)"/>
+<use xlink:href="#mob" transform="translate(542.4 226.4) rotate(-14.9) scale(1)"/>
+<use xlink:href="#mob" transform="translate(592 228.3) rotate(16.9) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(640.4 225.7) rotate(18.1) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(684.4 216) rotate(-1.5) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(1035.9 213.3) rotate(-2.9) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(1080.2 226.3) rotate(-19.9) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(1120 224.6) rotate(1.5) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(1171.9 221.5) rotate(-3.3) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(1211.6 210.9) rotate(-19.7) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(1249.8 221.7) rotate(11.8) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(555.1 257.2) rotate(-14.4) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(594.6 254.7) rotate(5.1) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(633.9 270.1) rotate(20.2) scale(0.5)"/>
+<use xlink:href="#mob" transform="translate(691.4 256.1) rotate(6.6) scale(1)"/>
+<use xlink:href="#mob" transform="translate(999.2 270.5) rotate(-5.5) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(1038.1 268.6) rotate(14.6) scale(0.5)"/>
+<use xlink:href="#mob" transform="translate(1074.7 254.6) rotate(2.7) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(1125.1 257.8) rotate(8.8) scale(1)"/>
+<use xlink:href="#mob" transform="translate(1163.2 268.2) rotate(10.5) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(1206.7 261.8) rotate(6.9) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(1261.1 263.6) rotate(-17.6) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(505.9 306.9) rotate(-12.8) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(544.5 312.4) rotate(-18.9) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(590.4 307) rotate(-18.7) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(995.1 308.1) rotate(2.6) scale(1)"/>
+<use xlink:href="#mob" transform="translate(1029.5 306.6) rotate(16.9) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(1081.5 313.9) rotate(14.1) scale(0.5)"/>
+<use xlink:href="#mob" transform="translate(1131.2 296.9) rotate(5.7) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(1172.7 306.4) rotate(-19.8) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(1211.2 306.2) rotate(23.9) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(1255 310.3) rotate(-12.6) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(644.6 338.2) rotate(-11.7) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(692 343.5) rotate(19.3) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(722.5 347.5) rotate(-15.5) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(778 350.4) rotate(7.6) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(911.4 346.6) rotate(15.3) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(948.3 345.7) rotate(-16.8) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(997.8 339.2) rotate(23.3) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(1041.2 338.5) rotate(-3.5) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(1086.7 351.9) rotate(1.2) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(1129 345.1) rotate(-8.1) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(1171.9 343.9) rotate(21.7) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(1208.8 347.7) rotate(5.3) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(1261.4 349.9) rotate(2.1) scale(1)"/>
+<use xlink:href="#mob" transform="translate(549.2 390.7) rotate(14.7) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(593.9 383) rotate(12.1) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(638.1 387) rotate(-15.4) scale(1)"/>
+<use xlink:href="#mob" transform="translate(683.3 383.4) rotate(24) scale(1)"/>
+<use xlink:href="#mob" transform="translate(733 383.8) rotate(-7.7) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(770.6 385.8) rotate(-14.6) scale(0.5)"/>
+<use xlink:href="#mob" transform="translate(812.5 384.2) rotate(11.4) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(854.4 388.8) rotate(-10.3) scale(1)"/>
+<use xlink:href="#mob" transform="translate(902.1 384.5) rotate(4.6) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(955.6 390.4) rotate(-17.5) scale(1)"/>
+<use xlink:href="#mob" transform="translate(991.8 395) rotate(7.3) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(1040.9 385.5) rotate(-15.2) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(1077.6 386.9) rotate(-18.9) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(1124 383.4) rotate(-15.7) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(1171.7 378.2) rotate(21.9) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(1208 388.9) rotate(-12.4) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(1260 396.3) rotate(22.3) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(471.5 435) rotate(0.9) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(515.6 436.4) rotate(-15.8) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(547.9 426.6) rotate(-8.8) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(591.1 439.5) rotate(24.8) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(639.4 421.8) rotate(12.3) scale(1)"/>
+<use xlink:href="#mob" transform="translate(691.4 428.4) rotate(6.3) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(728.6 427) rotate(-13.5) scale(1)"/>
+<use xlink:href="#mob" transform="translate(770.5 421.4) rotate(2.6) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(814.6 421.9) rotate(13.9) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(856.4 436.9) rotate(-2.2) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(909.1 429.5) rotate(7.7) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(951.5 435.5) rotate(7) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(989.5 425) rotate(7.8) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(1038.7 423.3) rotate(-2.9) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(1083.4 420.1) rotate(-4.4) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(1116.1 431.2) rotate(-3.1) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(1173.2 425.8) rotate(-14.5) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(1217.1 421.5) rotate(-19.4) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(1257.7 434.1) rotate(-14.5) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(458.6 475.2) rotate(5) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(514.7 476.1) rotate(5.8) scale(0.8)"/>
+<use xlink:href="#mob" transform="translate(556.5 468.1) rotate(6.1) scale(0.5)"/>
+<use xlink:href="#mob" transform="translate(592.4 476.7) rotate(18.4) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(636.8 481.3) rotate(23.9) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(674.4 472.7) rotate(-14.6) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(719 471) rotate(-7.5) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(777.8 469.4) rotate(15.3) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(806.8 479) rotate(22.7) scale(0.6)"/>
+<use xlink:href="#mob" transform="translate(864.6 471.6) rotate(1.5) scale(1.2)"/>
+<use xlink:href="#mob" transform="translate(897.9 480.7) rotate(1.6) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(955.4 471) rotate(-11.2) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(984.2 462.5) rotate(-9) scale(0.9)"/>
+<use xlink:href="#mob" transform="translate(1041 473.7) rotate(-4.6) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(1079.5 471.6) rotate(-11.9) scale(1)"/>
+<use xlink:href="#mob" transform="translate(1126 476.8) rotate(14.1) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(1161.4 464.1) rotate(14.9) scale(1.1)"/>
+<use xlink:href="#mob" transform="translate(1219.6 465.6) rotate(5.8) scale(0.7)"/>
+<use xlink:href="#mob" transform="translate(1249.5 478.8) rotate(21.6) scale(1.1)"/>
+<g transform="translate(865 215) rotate(-23) scale(1)" >
+<path fill="#ff4424" d="M-735-45L497-4V5L-735 55Z"/>
+<path fill="#fff3c4" d="M-384-9H460V7H-384Z"/>
+<circle cx="0" cy="0" r="92" fill="none" stroke="#ff4424" stroke-width="5" stroke-dasharray="132 31 71 14"/>
+<circle cx="0" cy="0" r="43" fill="#121122" stroke="#fff3c4" stroke-width="8"/>
+<path fill="#fff3c4" d="M-19-16H15V-8H27V16H-19ZM-9 16V23H-19V16M5 16H16V24H5Z"/>
+<rect x="5" y="-7" width="8" height="9" rx="0" fill="#121122"/>
+</g>
+<g transform="translate(865 215) rotate(-23) scale(1)" >
+<g transform="translate(-168.4 26.1) rotate(0) scale(1)" >
+<path fill="#fff3c4" d="M0 0h38v3H0Z"/>
+</g>
+<g transform="translate(-401.7 16.4) rotate(0) scale(1)" >
+<path fill="#ff4424" d="M0 0h41v3H0Z"/>
+</g>
+<g transform="translate(-245.4 -57.4) rotate(0) scale(1)" >
+<path fill="#fff3c4" d="M0 0h61v3H0Z"/>
+</g>
+<g transform="translate(-363.3 8.3) rotate(0) scale(1)" >
+<path fill="#ff4424" d="M0 0h75v3H0Z"/>
+</g>
+<g transform="translate(-397.1 32.4) rotate(0) scale(1)" >
+<path fill="#fff3c4" d="M0 0h40v3H0Z"/>
+</g>
+<g transform="translate(-444.2 37.3) rotate(0) scale(1)" >
+<path fill="#ff4424" d="M0 0h9v3H0Z"/>
+</g>
+<g transform="translate(-282.4 6.4) rotate(0) scale(1)" >
+<path fill="#fff3c4" d="M0 0h83v3H0Z"/>
+</g>
+<g transform="translate(-205.5 37) rotate(0) scale(1)" >
+<path fill="#ff4424" d="M0 0h8v3H0Z"/>
+</g>
+<g transform="translate(-384 -57.4) rotate(0) scale(1)" >
+<path fill="#fff3c4" d="M0 0h14v3H0Z"/>
+</g>
+<g transform="translate(-249.5 25.9) rotate(0) scale(1)" >
+<path fill="#ff4424" d="M0 0h13v3H0Z"/>
+</g>
+<g transform="translate(-300 43.5) rotate(0) scale(1)" >
+<path fill="#fff3c4" d="M0 0h15v3H0Z"/>
+</g>
+<g transform="translate(-251.2 -48.1) rotate(0) scale(1)" >
+<path fill="#ff4424" d="M0 0h51v3H0Z"/>
+</g>
+<g transform="translate(-151.1 -56) rotate(0) scale(1)" >
+<path fill="#fff3c4" d="M0 0h11v3H0Z"/>
+</g>
+<g transform="translate(-335.9 -20.1) rotate(0) scale(1)" >
+<path fill="#ff4424" d="M0 0h60v3H0Z"/>
+</g>
+<g transform="translate(-182.8 7.8) rotate(0) scale(1)" >
+<path fill="#fff3c4" d="M0 0h54v3H0Z"/>
+</g>
+<g transform="translate(-173.9 -29.7) rotate(0) scale(1)" >
+<path fill="#ff4424" d="M0 0h3v3H0Z"/>
+</g>
+<g transform="translate(-418.7 -4.8) rotate(0) scale(1)" >
+<path fill="#fff3c4" d="M0 0h51v3H0Z"/>
+</g>
+</g>
+<g transform="translate(91 0) skewX(-10)" >
+<text x="0" y="203" fill="#fff3c4" font-family="Arial Black,Arial,sans-serif" font-size="144" font-weight="900" letter-spacing="-8">DON’T</text>
+<text x="0" y="360" fill="#fff3c4" font-family="Arial Black,Arial,sans-serif" font-size="156" font-weight="900" letter-spacing="-9">STOP</text>
+</g>
 </svg>
