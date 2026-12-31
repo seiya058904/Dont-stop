@@ -32,10 +32,16 @@ if not exist "%GAME_DIR%\.godot\global_script_class_cache.cfg" (
         exit /b 1
     )
     findstr /C:"ERROR:" "%GAME_DIR%\first-launch.log" >nul
+    if errorlevel 2 goto :import_failed
     if not errorlevel 1 (
-        echo Asset preparation reported errors. See first-launch.log.
-        pause
-        exit /b 1
+        rem Godot can request the cursor and font before a clean import has generated them.
+        findstr /C:"res://Sprites/1 cursor.png." /C:"res://fonts/fusion-pixel.otf." "%GAME_DIR%\first-launch.log" >nul
+        if errorlevel 1 goto :import_failed
+        "%GODOT%" --headless --path "%GAME_DIR%" --editor --import --quit --log-file "%GAME_DIR%\verify-import.log"
+        if errorlevel 1 goto :import_failed
+        findstr /C:"ERROR:" "%GAME_DIR%\verify-import.log" >nul
+        if errorlevel 2 goto :import_failed
+        if not errorlevel 1 goto :import_failed
     )
 )
 if not exist "%SOURCE_RUNTIME_DIR%" mkdir "%SOURCE_RUNTIME_DIR%"
@@ -59,3 +65,8 @@ if not exist "%SOURCE_RUNTIME_EXE%" (
 )
 start "Don't Stop (source Release)" "%SOURCE_RUNTIME_EXE%"
 exit /b 0
+
+:import_failed
+echo Asset preparation failed. See first-launch.log and verify-import.log if present.
+pause
+exit /b 1
