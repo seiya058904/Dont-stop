@@ -290,7 +290,7 @@ watchdog.unref?.();
 	// anchored to the product's own state - the pause stack has to stay non-empty
 	// for a whole second - rather than to a wall-clock guess, and it returns false
 	// if the panel disappears instead, so a flicker cannot satisfy it.
-	async function settlePaused(budgetMs = 5000, minMs = 500) {
+	async function settlePaused(budgetMs = 5000, minMs = 1000) {
 		const t = Date.now();
 		while (Date.now() - t < budgetMs) {
 			const s = stateNow();
