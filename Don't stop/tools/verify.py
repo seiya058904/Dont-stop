@@ -62,8 +62,8 @@ def require_same_source(actual, expected, label):
 
 def require_engine_version(engine):
     version = subprocess.check_output([engine, '--version'], text=True, encoding='utf-8').strip()
-    if not version.startswith('4.7.2.stable.'):
-        raise RuntimeError('Godot must be pinned to 4.7.2 stable')
+    if not version.startswith('4.8.stable.'):
+        raise RuntimeError('Godot must be pinned to 4.8 stable')
     return version
 
 def isolated_env(directory):
@@ -279,7 +279,7 @@ def web(project, engine, out, tiers, node):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('tier', choices=['verify-fast', 'verify-web', 'verify-native', 'verify-full', 'verify-release'])
-    parser.add_argument('--godot', default=os.environ.get('GODOT', str(ROOT / 'archive/workspace-support/_tools/godot/4.7.2/Godot_v4.7.2-stable_win64.exe')))
+    parser.add_argument('--godot', default=os.environ.get('GODOT', str(ROOT / 'archive/workspace-support/_tools/godot/4.8/Godot_v4.8-stable_win64.exe')))
     parser.add_argument('--node', default='node')
     parser.add_argument('--out', type=Path)
     parser.add_argument('--base')

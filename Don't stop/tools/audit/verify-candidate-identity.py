@@ -35,7 +35,7 @@ for scenario in ("matching", "candidate_script_changed", "candidate_product_adde
             (directory_path / "runtime.gd").write_text("extends Node\nconst REVISION = 1\n", encoding="utf-8")
         preparation = {
             "commit": "baseline-audit-fixture",
-            "engine_version": "4.7.2.stable.official.fixture",
+            "engine_version": "4.8.stable.official.fixture",
             "source_sha256": {"runtime.gd": verify.digest(checkout / "runtime.gd")},
         }
         (candidate.parent / "preparation.json").write_text(json.dumps(preparation), encoding="utf-8")
@@ -81,7 +81,7 @@ for scenario in ("matching", "candidate_script_changed", "candidate_product_adde
         if scenario == "wrong_engine_release":
             engine_version = "4.6.1.stable.official.fixture"
         elif scenario == "different_engine_build":
-            engine_version = "4.7.2.stable.custom.other-build"
+            engine_version = "4.8.stable.custom.other-build"
 
         def engine_version_adapter(args, *positional, **keywords):
             if args == ["audit-engine", "--version"]:

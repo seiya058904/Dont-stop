@@ -18,22 +18,24 @@ runs:
         mkdir -p "$RUNNER_TEMP/godot-engine"
         if [ ! -x "$BIN" ]; then
           curl --fail --location --retry 3 "$GODOT_RELEASE_BASE/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot-engine.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot-engine.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/godot-engine.zip" -d "$RUNNER_TEMP/godot-engine"
         fi
         echo "GODOT=$BIN" >> "$GITHUB_ENV"
     - uses: actions/cache@v4
       if: inputs.web == 'true'
       with:
-        path: ~/.local/share/godot/export_templates/4.7.2.stable
+        path: ~/.local/share/godot/export_templates/4.8.stable
         key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}-web-extracted-v1
     - shell: bash
       if: inputs.web == 'true'
       run: |
         set -euo pipefail
-        DEST="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+        DEST="$HOME/.local/share/godot/export_templates/4.8.stable"
         if [ ! -s "$DEST/web_nothreads_release.zip" ]; then
           mkdir -p "$DEST"
           curl --fail --location --retry 3 "$GODOT_RELEASE_BASE/Godot_v${GODOT_VERSION}_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          echo "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  $RUNNER_TEMP/templates.tpz" | sha256sum -c -
           unzip -p "$RUNNER_TEMP/templates.tpz" templates/version.txt > "$DEST/version.txt"
           unzip -p "$RUNNER_TEMP/templates.tpz" templates/web_nothreads_release.zip > "$DEST/web_nothreads_release.zip"
         fi

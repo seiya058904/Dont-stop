@@ -102,6 +102,9 @@ func _ready():
 		var directors = get_tree().get_nodes_in_group("hazard_director")
 		print("BOSS INITIAL ",JSON.stringify({"stage":stage,"epoch":LevelServer.epoch,"bot_clock":bot_clock,"dash_cooldown":dash_cooldown,"talent_cooldowns":Demo.talent_cooldowns,"shield_age":Demo.shield_age,"hazard_seed":directors[0].rng.seed if not directors.is_empty() else 0}))
 		var boss = instance_from_id(LevelServer.boss_instance)
+		var definition = M5Content.definition(DemoConfig.ENCOUNTERS[stage].boss)
+		var initial_hp := float(definition.get("final_hp",definition.hp))
+		check(is_equal_approx(boss.HP,initial_hp),"boss starts at its authored final HP "+str(stage))
 		var start = Time.get_ticks_msec(); var start_tick := Engine.get_physics_frames()
 		var hp = PlayerData.player_hp; var incoming = 0.0; var hits = 0
 		var trace = {"actions":{},"travel":0.0,"phase_two":false}
@@ -144,9 +147,8 @@ func _ready():
 		# death), damage, every base attack and the activated ultimate. Actual
 		# survival/TTK is reported; B5Bosses separately requires real clears for
 		# all four bosses. No forced attack, damage or extra HP is used here.
-		var authored_hp = M5Content.definition(DemoConfig.ENCOUNTERS[stage].boss).hp
 		check(row.clear or row.death,"the boss fight resolves "+str(stage))
-		check(trace.get("remaining_hp",authored_hp) <= authored_hp*0.75,
+		check(trace.get("remaining_hp",initial_hp) < initial_hp*0.75,
 			"boss really lost more than a quarter of its HP "+str(stage))
 		if "--expect-clear" in OS.get_cmdline_user_args():
 			check(row.clear,"a strong build clears the three-phase boss "+str(stage))

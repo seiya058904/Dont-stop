@@ -17,6 +17,10 @@ func _ready():
 	await get_tree().process_frame
 	configure(124,false)
 	var ui = Utils.canvasLayer.get_node("GameUI")
+	var menu = Utils.canvasLayer.get_node("MainUI")
+	check(menu.get_node("TextureRect").position == Vector2(22,34),"menu title stays inside the viewport")
+	check(menu.get_node("VBoxContainer").position == Vector2(24,116),"menu keeps the original start target")
+	check(ui.rw_grid.position == Vector2(8,188),"reward strip stays inside the viewport")
 	for sample in [[100,40.0],[60,24.0],[1,0.4],[0,0.0]]:
 		var amount: int = sample[0]
 		Utils.player.gun.bullets_count = amount

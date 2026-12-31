@@ -7,7 +7,7 @@ scopes report inclusive and exclusive time, never sum inclusive totals.
 import pathlib, re, subprocess, sys
 
 root = pathlib.Path(__file__).resolve().parents[1]
-engine = root.parent / 'archive/workspace-support/_tools/godot/4.7.2/Godot_v4.7.2-stable_win64_console.exe'
+engine = root.parent / 'archive/workspace-support/_tools/godot/4.8/Godot_v4.8-stable_win64_console.exe'
 if len(sys.argv)>1: engine = pathlib.Path(sys.argv[1])
 scene = sys.argv[2] if len(sys.argv)>2 else 'M5Pressure'
 files = [root/'autoload/Combat.gd', root/'game/map/CombatArena.gd',

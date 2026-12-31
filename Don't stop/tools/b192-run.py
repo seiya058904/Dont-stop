@@ -20,7 +20,7 @@ out.mkdir(parents=True, exist_ok=True)
 log = out / (label + '.log')
 if log.exists():
     raise SystemExit('Refusing overwrite: ' + str(log))
-engine = (root.parent / 'archive/workspace-support/_tools/godot/4.7.2/Godot_v4.7.2-stable_win64.exe'
+engine = (root.parent / 'archive/workspace-support/_tools/godot/4.8/Godot_v4.8-stable_win64.exe'
           if platform == 'native' else root / 'build/b192-windows/Dont-stop.exe')
 engine = Path(os.environ.get('GODOT' if platform == 'native' else 'B19_WINDOWS_EXE', str(engine)))
 command = [str(engine), *( ['--path', str(root)] if platform == 'native' else [] ), *args]

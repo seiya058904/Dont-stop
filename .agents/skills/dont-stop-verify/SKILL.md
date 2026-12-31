@@ -5,7 +5,7 @@ description: Use when running tests, verify.py tiers, manual preflight, Web/Wind
 
 # Don't Stop Verification & Export Gates
 
-All commands run from Git root with `"Don't stop/..."` quoted. Always pass `--godot <path>` (or set `$GODOT`, Godot `4.7.2-stable`) since the old workspace portable exe was deduplicated out of `archive/`.
+All commands run from Git root with `"Don't stop/..."` quoted. Always pass `--godot <path>` (or set `$GODOT`, Godot `4.8-stable`) since the old workspace portable exe was deduplicated out of `archive/`.
 
 ## 1. `verify.py` Tiers
 - `verify-fast`: preflight + core contracts + fast regressions (routine edits).

@@ -3,7 +3,7 @@ import hashlib, json, pathlib, re, subprocess, sys, time
 import importlib.util, shutil
 
 root = pathlib.Path(__file__).resolve().parents[1]
-engine = root.parent / 'archive/workspace-support/_tools/godot/4.7.2/Godot_v4.7.2-stable_win64.exe'
+engine = root.parent / 'archive/workspace-support/_tools/godot/4.8/Godot_v4.8-stable_win64.exe'
 name, scene, *args = sys.argv[1:]
 if '--baseline' in args or '--pre-r1' in args:
     import shutil

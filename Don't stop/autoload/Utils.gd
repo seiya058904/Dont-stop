@@ -187,6 +187,7 @@ func _finish_startup_trace() -> void:
 	if not _startup_trace_active:
 		return
 	_startup_trace_active = false
+	set_process(false)
 	print("[startup-summary] %s" % JSON.stringify({
 		"stages":_startup_stages,
 		"all_frame_gaps":{"count":_startup_all_gaps.size(),"max_ms":(_startup_all_gaps.max() if not _startup_all_gaps.is_empty() else -1),"over50":_startup_all_gaps.filter(func(v): return v > 50).size()},

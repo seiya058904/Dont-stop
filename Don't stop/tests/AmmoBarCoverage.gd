@@ -27,7 +27,7 @@ extends Node
 ##   * lit count never decreases as rounds are added (monotonic).
 ##
 ## Run headless:
-##   Godot_v4.7.2-stable_win64.exe --headless --path <project> res://tests/AmmoBarCoverage.tscn
+##   Godot_v4.8-stable_win64.exe --headless --path <project> res://tests/AmmoBarCoverage.tscn
 
 static var _probe_spawned := false
 

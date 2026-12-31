@@ -9,7 +9,7 @@ extends Node2D
 ##
 ## Run windowed (not --headless): a headless DisplayServer has no rendering, so
 ## ViewportTexture.get_image() would come back empty.
-##   Godot_v4.7.2-stable_win64.exe --path <project> res://tests/TitleWordmark.tscn
+##   Godot_v4.8-stable_win64.exe --path <project> res://tests/TitleWordmark.tscn
 
 const OUT := "res://Sprites/ui/title.png"
 const W := 1280

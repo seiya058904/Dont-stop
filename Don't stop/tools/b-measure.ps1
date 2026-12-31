@@ -2,8 +2,8 @@
 # Sequential on purpose - concurrent Godot processes would distort the frame-time readings.
 $ErrorActionPreference = 'Continue'
 $root = $PSScriptRoot | Split-Path -Parent
-$godot = 'D:\temp\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe'
-if (-not (Test-Path -LiteralPath $godot)) { $godot = 'D:\xia zai\AI project\8.30 Backup game\archive\workspace-support\_tools\godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe' }
+$godot = 'D:\temp\godot-4.8\Godot_v4.8-stable_win64_console.exe'
+if (-not (Test-Path -LiteralPath $godot)) { $godot = 'D:\xia zai\AI project\8.30 Backup game\archive\workspace-support\_tools\godot\4.8\Godot_v4.8-stable_win64_console.exe' }
 $out = Join-Path $env:TEMP 'dontstop-bmeasure'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 

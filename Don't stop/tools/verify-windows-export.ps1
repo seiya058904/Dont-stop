@@ -16,7 +16,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if (-not $Godot) {
-    $Godot = Join-Path $Repo 'archive\workspace-support\_tools\godot\4.7.2\Godot_v4.7.2-stable_win64.exe'
+    $Godot = Join-Path $Repo 'archive\workspace-support\_tools\godot\4.8\Godot_v4.8-stable_win64.exe'
 }
 if (-not (Test-Path -LiteralPath $Godot)) { throw "Godot binary not found: $Godot" }
 

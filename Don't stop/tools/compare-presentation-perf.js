@@ -41,7 +41,7 @@ function boss(raw) {
   return {phases,ultimate_activations:ultimate,complete:phases.length===3&&ultimate>0,events,phase_samples};
 }
 const report={method:'Exact 15..105 combat-second hot windows; full/cold raw reports retained.',
-  cpu_note:'Godot 4.7.2 publishes one-second maxima; these frame-weighted repeated gauges are not per-frame CPU durations. Proxy failures are retained.',
+  cpu_note:'Godot 4.8 publishes one-second maxima; these frame-weighted repeated gauges are not per-frame CPU durations. Proxy failures are retained.',
   memory:'N/A when the Web monitor reports zero; no zero-memory or GPU-time claim.',pairs:[]};
 for (const [name,b,a] of pairs) {
   const before=read(b,'.warm'),after=read(a,'.warm'),br=read(b,''),ar=read(a,'');

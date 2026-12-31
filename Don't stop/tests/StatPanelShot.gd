@@ -4,7 +4,7 @@ extends Node2D
 ## inspected as an actual rendered image, not inferred from source.
 ##
 ## Run windowed (a headless DisplayServer cannot produce a viewport image):
-##   Godot_v4.7.2-stable_win64.exe --path <project> res://tests/StatPanelShot.tscn
+##   Godot_v4.8-stable_win64.exe --path <project> res://tests/StatPanelShot.tscn
 
 const OUT_DIR := "res://evidence/r3/statpanel"
 

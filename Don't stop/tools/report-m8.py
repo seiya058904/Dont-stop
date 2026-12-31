@@ -71,7 +71,7 @@ text='''# M8 — Combat Content Quality Revision
 
 `H1_STATUS = SECOND_FEEDBACK_ADDRESSED` · `HUMAN_ACCEPTED = false`
 
-基线为 feature branch 的 `55a22ae`。本轮只修订迭代目录，内容保持 24 枪 / 24 全局强化 / 24 天赋 / 12 普通敌人 / 3 Boss / 6 区 / 30 遭遇；不合并 main、不 Release、不进入 M9。全部证据来自实际 Godot 4.7.2 进程，后台自动输入与离屏截图不等于真人验收。
+基线为 feature branch 的 `55a22ae`。本轮只修订迭代目录，内容保持 24 枪 / 24 全局强化 / 24 天赋 / 12 普通敌人 / 3 Boss / 6 区 / 30 遭遇；不合并 main、不 Release、不进入 M9。全部证据来自实际 Godot 4.8 进程，后台自动输入与离屏截图不等于真人验收。
 
 ## 先复现，再改动
 

@@ -7,8 +7,8 @@ permissions:
   contents: read
 
 env:
-  GODOT_VERSION: 4.7.2-stable
-  GODOT_RELEASE_BASE: https://github.com/godotengine/godot/releases/download/4.7.2-stable
+  GODOT_VERSION: 4.8-stable
+  GODOT_RELEASE_BASE: https://github.com/godotengine/godot/releases/download/4.8-stable
   # The project directory really is named "Don't stop" (apostrophe and space
   # included), so every path that reaches a shell is quoted explicitly.
   PROJECT_PATH: "Don't stop"
@@ -27,12 +27,14 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $tplDir = "$env:APPDATA\Godot\export_templates\4.7.2.stable"
+          $tplDir = "$env:APPDATA\Godot\export_templates\4.8.stable"
           New-Item -ItemType Directory -Force -Path $tplDir, "$env:RUNNER_TEMP\godot" | Out-Null
           curl.exe --fail --location --retry 5 --retry-delay 3 --output "$env:RUNNER_TEMP\godot\godot.zip" "$env:GODOT_RELEASE_BASE/Godot_v$($env:GODOT_VERSION)_win64.exe.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP\godot\godot.zip").Hash -ne "a7e86c1dcbf8a1846f5f26c3d35a2bdd222459b5fc74c52f13f4422941e38001") { throw "Godot archive checksum mismatch" }
           Expand-Archive "$env:RUNNER_TEMP\godot\godot.zip" -DestinationPath "$env:RUNNER_TEMP\godot\bin" -Force
           curl.exe --fail --location --retry 5 --retry-delay 3 --output "$env:RUNNER_TEMP\godot\templates.tpz" "$env:GODOT_RELEASE_BASE/Godot_v$($env:GODOT_VERSION)_export_templates.tpz"
           $tpz = "$env:RUNNER_TEMP\godot\templates.tpz"
+          if ((Get-FileHash $tpz).Hash -ne "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78") { throw "Template archive checksum mismatch" }
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [System.IO.Compression.ZipFile]::OpenRead($tpz)
           foreach ($name in @('version.txt', 'windows_release_x86_64.exe', 'windows_debug_x86_64.exe')) {

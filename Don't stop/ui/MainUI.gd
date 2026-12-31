@@ -23,13 +23,14 @@ func _build_presentation() -> void:
 	theme = skin.build(8)
 	var title := $TextureRect as TextureRect
 	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	title.position = Vector2(22,34)
+	# Godot 4.8 resizes along the authored grow direction. Position last.
 	title.size = Vector2(177,61)
+	title.position = Vector2(22,34)
 	title.modulate = Color("f2d6a0")
 	var nav := $VBoxContainer as VBoxContainer
 	nav.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	nav.position = Vector2(24,116)
 	nav.size = Vector2(106,88)
+	nav.position = Vector2(24,116)
 	nav.add_theme_constant_override("separation",5)
 	for button in nav.get_children():
 		if button is Button:

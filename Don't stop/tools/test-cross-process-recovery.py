@@ -27,8 +27,8 @@ def main():
         parser.error('--out must be outside the canonical project')
     engine = str(Path(args.godot).resolve()) if Path(args.godot).exists() else args.godot
     version = subprocess.check_output([engine,'--version'],text=True,encoding='utf-8').strip()
-    if not version.startswith('4.7.2.stable.'):
-        parser.error('--godot must be Godot 4.7.2 stable')
+    if not version.startswith('4.8.stable.'):
+        parser.error('--godot must be Godot 4.8 stable')
     out.mkdir(parents=True,exist_ok=False)
     userdata = out/'userdata'; userdata.mkdir()
     temporary = out/'temp'; temporary.mkdir()

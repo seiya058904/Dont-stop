@@ -1,7 +1,7 @@
 """Run one bounded fixture in an isolated process and retain OS/source evidence."""
 import ctypes, hashlib, json, pathlib, subprocess, sys, time
 root = pathlib.Path(__file__).resolve().parents[1]
-engine = root.parent/'archive/workspace-support/_tools/godot/4.7.2/Godot_v4.7.2-stable_win64.exe'
+engine = root.parent/'archive/workspace-support/_tools/godot/4.8/Godot_v4.8-stable_win64.exe'
 name, scene, *args = sys.argv[1:]
 evidence = root/'docs/iteration/evidence/m7'
 paths = list((root/'autoload').rglob('*.gd'))+list((root/'game').rglob('*.gd'))+list((root/'ui').rglob('*.gd'))+[root/'tests'/f'{scene}.gd']

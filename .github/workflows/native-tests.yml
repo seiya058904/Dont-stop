@@ -21,8 +21,8 @@ concurrency:
   group: native-${{ github.ref }}
   cancel-in-progress: true
 env:
-  GODOT_VERSION: 4.7.2-stable
-  GODOT_RELEASE_BASE: https://github.com/godotengine/godot/releases/download/4.7.2-stable
+  GODOT_VERSION: 4.8-stable
+  GODOT_RELEASE_BASE: https://github.com/godotengine/godot/releases/download/4.8-stable
   PROJECT_PATH: "Don't stop"
 
 jobs:

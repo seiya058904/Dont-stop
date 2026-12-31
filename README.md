@@ -29,7 +29,7 @@
 
 <p align="center">
   <sub>GODOT 4 &nbsp;·&nbsp; TOP-DOWN COMBAT &nbsp;·&nbsp; 24 WEAPONS &nbsp;·&nbsp; 30 CORE ENCOUNTERS + HELL STAGES</sub><br>
-  <sub>WEB + WINDOWS x64 &nbsp;·&nbsp; CURRENT RELEASE v1.3.7</sub>
+  <sub>WEB + WINDOWS x64 &nbsp;·&nbsp; CURRENT RELEASE v1.3.8</sub>
 </p>
 
 <p align="center">
@@ -127,12 +127,12 @@ The desktop game is designed for mouse and keyboard. The Web build may behave di
       <h3>🖥️ Windows — Native Build</h3>
       <p><sub>WINDOWS x64 · RELEASE ZIP</sub></p>
       <p>Download the published Windows archive, extract it, and launch the packaged game from the extracted files.</p>
-      <p><strong><a href="https://github.com/seiya058904/Dont-stop/releases/tag/v1.3.7">⬇️ Get v1.3.7 →</a></strong></p>
+      <p><strong><a href="https://github.com/seiya058904/Dont-stop/releases/tag/v1.3.8">⬇️ Get v1.3.8 →</a></strong></p>
     </td>
   </tr>
 </table>
 
-The [**v1.3.7 release**](https://github.com/seiya058904/Dont-stop/releases/tag/v1.3.7) also includes a **Web ZIP** and separate SHA-256 checksum files. A downloaded Godot Web export should be served through an appropriate local HTTP server; the live Pages URL is the simplest way to play online.
+The [**v1.3.8 release**](https://github.com/seiya058904/Dont-stop/releases/tag/v1.3.8) also includes a **Web ZIP** and separate SHA-256 checksum files. A downloaded Godot Web export should be served through an appropriate local HTTP server; the live Pages URL is the simplest way to play online.
 
 ### 🔒 A Note About Saves
 
@@ -144,7 +144,7 @@ The **v1.3.6** patch retains verification of **slow browser save writes** and ad
 <a id="for-developers"></a>
 ## ⚙️ For Developers
 
-Don't Stop is a **Godot 4.7.2** project. The Git repository root is **not** the Godot project root: open the nested [`Don't stop/project.godot`](Don't%20stop/project.godot), and quote the directory name when using command-line tools.
+Don't Stop is a **Godot 4.8** project. The Git repository root is **not** the Godot project root: open the nested [`Don't stop/project.godot`](Don't%20stop/project.godot), and quote the directory name when using command-line tools.
 
 <details>
 <summary><strong>🛠️ Expand source layout, verification &amp; export workflow</strong></summary>
@@ -164,7 +164,7 @@ Don't Stop is a **Godot 4.7.2** project. The Git repository root is **not** the 
 
 ### Open the project
 
-Set `GODOT` to the path of a matching Godot 4.7.2 editor executable, then open the project in the editor:
+Set `GODOT` to the path of a matching Godot 4.8 editor executable, then open the project in the editor:
 
 ```bash
 "$GODOT" --editor --path "Don't stop"

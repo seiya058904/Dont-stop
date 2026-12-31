@@ -64,8 +64,8 @@ func _ready() -> void:
 	# One bounded inventory strip above the loadout, clear of the central arena
 	# and Boss plate. Keep every reward and its count, including a full build.
 	rw_grid.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	rw_grid.position = Vector2(8,188)
 	rw_grid.size = Vector2(280,12)
+	rw_grid.position = Vector2(8,188)
 	rw_grid.add_theme_constant_override("h_separation",2)
 	rw_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_setup_weapon_readout()

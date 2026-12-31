@@ -1,7 +1,7 @@
 """Relevant retained contracts plus explicit replacements for the retired instance model."""
 import hashlib, json, pathlib, re, subprocess, sys, time
 root=pathlib.Path(__file__).resolve().parents[1]
-engine=root.parent/'archive/workspace-support/_tools/godot/4.7.2/Godot_v4.7.2-stable_win64.exe'
+engine=root.parent/'archive/workspace-support/_tools/godot/4.8/Godot_v4.8-stable_win64.exe'
 out=root/('docs/iteration/evidence/m8/r1-regression' if '--r1' in sys.argv else 'docs/iteration/evidence/m8/regression'); out.mkdir(exist_ok=True)
 cases=[(name,[]) for name in ['BaselineRegression','M3Weapons','M3Energy','M3Special','M4ThermalClock','M4Talents','M6Cross','M6BossStops','M6Contracts','R1RecoveryUI','R1LegacyRestore','M8Mechanics','M8Contracts','M8UI','M8Supply']]
 cases += [('M7ExitWallet',[mode]) for mode in ['camp','menu','combat','restore','window']]

@@ -76,7 +76,7 @@ if ($Mode -eq 'exe') {
     $launchExe = Join-Path $root "build\windows\$Exe"
     if (-not (Test-Path -LiteralPath $launchExe)) { throw "missing $launchExe" }
 } else {
-    $launchExe = Join-Path $root '..\archive\workspace-support\_tools\godot\4.7.2\Godot_v4.7.2-stable_win64.exe'
+    $launchExe = Join-Path $root '..\archive\workspace-support\_tools\godot\4.8\Godot_v4.8-stable_win64.exe'
     if (-not (Test-Path -LiteralPath $launchExe)) { throw "missing workspace Godot runtime" }
     $launchArgs = @('--path', ('"' + $root + '"'))
 }

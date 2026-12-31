@@ -12,7 +12,7 @@ extends Node
 ## actually playable.
 ##
 ## Run headless:
-##   Godot_v4.7.2-stable_win64.exe --headless --path <project> res://tests/R3ReturnMenu.tscn
+##   Godot_v4.8-stable_win64.exe --headless --path <project> res://tests/R3ReturnMenu.tscn
 ##
 ## The scene change frees the current scene, so the checks live on a probe node
 ## parented to the tree root instead of to the test scene.

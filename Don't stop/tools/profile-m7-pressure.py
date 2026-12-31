@@ -2,7 +2,7 @@
 import pathlib,json,time,subprocess
 root=pathlib.Path(__file__).resolve().parents[1]
 out=root/'docs/iteration/evidence/m7'; copy=root/'evidence/m7-perf-project'
-engine=root.parent/'archive/workspace-support/_tools/godot/4.7.2/Godot_v4.7.2-stable_win64.exe'
+engine=root.parent/'archive/workspace-support/_tools/godot/4.8/Godot_v4.8-stable_win64.exe'
 while True:
  try:
   if len(json.loads((out/'benchmark-index.json').read_text(encoding='utf-8')))==12: break

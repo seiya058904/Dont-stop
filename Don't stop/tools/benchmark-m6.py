@@ -8,7 +8,7 @@ from pathlib import Path
 import hashlib, json, subprocess, os, shutil, sys
 root = Path(__file__).resolve().parents[1]
 copy = root/'evidence/m6-profile-project'
-engine = root.parent/'archive/workspace-support/_tools/godot/4.7.2/Godot_v4.7.2-stable_win64.exe'
+engine = root.parent/'archive/workspace-support/_tools/godot/4.8/Godot_v4.8-stable_win64.exe'
 evidence = root/'docs/iteration/evidence/m6'
 label = 'benchmark' if len(sys.argv)<2 else 'benchmark-'+sys.argv[1]
 if not copy.exists():

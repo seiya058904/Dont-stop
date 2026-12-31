@@ -3,7 +3,7 @@ from pathlib import Path
 import json, re, subprocess, sys
 
 root = Path(__file__).resolve().parents[1]
-engine = root.parent/'archive/workspace-support/_tools/godot/4.7.2/Godot_v4.7.2-stable_win64_console.exe'
+engine = root.parent/'archive/workspace-support/_tools/godot/4.8/Godot_v4.8-stable_win64_console.exe'
 outdir = root/'docs/iteration/evidence/m6'
 cases = [(s, []) for s in ['BaselineRegression','ContractRunner']]
 cases += [('SaveRunner',[mode]) for mode in ['write','read']]

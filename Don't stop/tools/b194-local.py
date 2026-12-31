@@ -36,7 +36,7 @@ def main():
     parser.add_argument("--details", action="store_true")
     args = parser.parse_args()
     if not args.godot or not Path(args.godot).is_file():
-        parser.error("Set GODOT or --godot to the existing pinned Godot 4.7.2 executable")
+        parser.error("Set GODOT or --godot to the existing pinned Godot 4.8 executable")
     changed = subprocess.check_output(
         ["git", "diff", "--name-only", args.base, "--"], cwd=ROOT, text=True,
         encoding="utf-8").splitlines()

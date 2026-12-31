@@ -2,8 +2,8 @@
 # The scenario list mirrors tools/verify-m11.py's `core` cases, which is the accepted gate.
 $ErrorActionPreference = 'Continue'
 $root = $PSScriptRoot | Split-Path -Parent
-$godot = 'D:\temp\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe'
-if (-not (Test-Path -LiteralPath $godot)) { $godot = 'D:\xia zai\AI project\8.30 Backup game\archive\workspace-support\_tools\godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe' }
+$godot = 'D:\temp\godot-4.8\Godot_v4.8-stable_win64_console.exe'
+if (-not (Test-Path -LiteralPath $godot)) { $godot = 'D:\xia zai\AI project\8.30 Backup game\archive\workspace-support\_tools\godot\4.8\Godot_v4.8-stable_win64_console.exe' }
 $tag = if ($env:DONTSTOP_CORE_TAG) { $env:DONTSTOP_CORE_TAG } else { 'branch' }
 $outDir = Join-Path $env:TEMP "dontstop-core-$tag"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null

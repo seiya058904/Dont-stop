@@ -18,9 +18,9 @@ param(
 )
 $ErrorActionPreference = 'Continue'
 $root = $PSScriptRoot | Split-Path -Parent
-$godot = 'D:\temp\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe'
+$godot = 'D:\temp\godot-4.8\Godot_v4.8-stable_win64_console.exe'
 if (-not (Test-Path -LiteralPath $godot)) {
-    $godot = Join-Path (Split-Path -Parent $PSScriptRoot) 'archive\workspace-support\_tools\godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe'
+    $godot = Join-Path (Split-Path -Parent $PSScriptRoot) 'archive\workspace-support\_tools\godot\4.8\Godot_v4.8-stable_win64_console.exe'
 }
 if (-not (Test-Path -LiteralPath $godot)) { Write-Error "Godot not found"; exit 2 }
 

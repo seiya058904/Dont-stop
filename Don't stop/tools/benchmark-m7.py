@@ -4,7 +4,7 @@ import hashlib,json,subprocess,os,shutil,time,sys
 root=Path(__file__).resolve().parents[1]
 copy=root/'evidence/m7-perf-project'
 out=root/'docs/iteration/evidence/m7'
-engine=root.parent/'archive/workspace-support/_tools/godot/4.7.2/Godot_v4.7.2-stable_win64.exe'
+engine=root.parent/'archive/workspace-support/_tools/godot/4.8/Godot_v4.8-stable_win64.exe'
 if not copy.exists():
  def asset(source,destination):
   path=Path(source)

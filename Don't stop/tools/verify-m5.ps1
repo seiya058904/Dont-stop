@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Continue'
 $iterationRoot = Split-Path -Parent $PSScriptRoot
 $workspaceRoot = Split-Path -Parent $iterationRoot
-$godotPath = Join-Path $workspaceRoot 'archive/workspace-support/_tools/godot/4.7.2/Godot_v4.7.2-stable_win64_console.exe'
+$godotPath = Join-Path $workspaceRoot 'archive/workspace-support/_tools/godot/4.8/Godot_v4.8-stable_win64_console.exe'
 $evidenceRoot = Join-Path $iterationRoot 'docs/iteration/evidence/m5'
 $failed = $false
 $results = @()

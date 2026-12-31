@@ -67,7 +67,7 @@ for milestone in ['m12', 'm11', 'm8', 'm9', 'm10']:
 if scene == 'R1LegacyRestore':
     (snapshot / 'evidence/r1-save').mkdir(parents=True, exist_ok=True)
 out.mkdir(parents=True)
-engine = support / '_tools/godot/4.7.2/Godot_v4.7.2-stable_win64.exe'
+engine = support / '_tools/godot/4.8/Godot_v4.8-stable_win64.exe'
 command = [str(engine), '--path', str(snapshot), '--verbose', '--max-fps', '160']
 command += ['--rendering-method', 'gl_compatibility', '--position', '-10000,-10000', '--resolution', '1366x768', '--minimized'] if render else ['--headless']
 command += [f'res://tests/{scene}.tscn']

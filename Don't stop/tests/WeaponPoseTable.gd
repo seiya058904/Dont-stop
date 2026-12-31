@@ -21,7 +21,7 @@ extends Node
 ## are born at the muzzle rather than somewhere the flash is not.
 ##
 ## Run headless:
-##   Godot_v4.7.2-stable_win64.exe --headless --path <project> res://tests/WeaponPoseTable.tscn
+##   Godot_v4.8-stable_win64.exe --headless --path <project> res://tests/WeaponPoseTable.tscn
 
 static var _probe_spawned := false
 

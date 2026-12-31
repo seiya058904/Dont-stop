@@ -1,10 +1,10 @@
 # Don't Stop — local play
 
-`PLAY_GAME.bat` exports the current source with Godot 4.7.2 and starts a local Windows Release runtime. It is a development launcher, not a packaged Windows installer.
+`PLAY_GAME.bat` exports the current source with Godot 4.8 and starts a local Windows Release runtime. It is a development launcher, not a packaged Windows installer.
 
 ## Requirements
 
-Provide a Godot 4.7.2-stable Windows executable via `GODOT` or `GODOT_EXE`, at `D:\tools\godot\4.7.2\Godot_v4.7.2-stable_win64.exe` (moved out of the legacy `archive/workspace-support/_tools/godot/4.7.2/` path per [`AGENTS.md`](../AGENTS.md)), or under the legacy local path.
+Provide a Godot 4.8-stable Windows executable via `GODOT` or `GODOT_EXE`, at `D:\tools\godot\4.8\Godot_v4.8-stable_win64.exe` (moved out of the legacy `archive/workspace-support/_tools/godot/4.8/` path per [`AGENTS.md`](../AGENTS.md)), or under the legacy local path.
 
 ## Controls
 

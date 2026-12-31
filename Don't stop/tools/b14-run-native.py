@@ -17,7 +17,7 @@ left, extra = p.parse_known_args()
 if not re.fullmatch(r'[A-Za-z0-9_-]+', left.scene + left.tag):
     p.error('scene/tag must be simple names')
 root = Path(__file__).resolve().parents[1]
-engine = root.parent / 'archive/workspace-support/_tools/godot/4.7.2/Godot_v4.7.2-stable_win64.exe'
+engine = root.parent / 'archive/workspace-support/_tools/godot/4.8/Godot_v4.8-stable_win64.exe'
 log = root / 'evidence/visual-upgrade-20260919' / (left.tag + '.log')
 if log.exists():
     p.error(f'refusing to overwrite evidence: {log}')

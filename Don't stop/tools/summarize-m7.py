@@ -48,7 +48,7 @@ print('Wrote 24 weapon rows and 90 encounter rows.')
 benchmark=read(out/'optimized-performance/benchmark-index.json')
 assert len(benchmark)==12 and all(r['code']==0 and r['metrics'] for r in benchmark)
 lines=['# M7 性能对照与限制','',
-'同一台 Windows / Ryzen 7 9700X / RX 7900 XT，Godot 4.7.2。隔离项目逐次还原 M6 6e3219c 与 M7 产品脚本；共六次 headless 压力、两次正常战斗、四次原生 OpenGL 离屏 Tier V 压力。后者强制 1366×768 SubViewport 持续绘制，日志有非零 draw calls；没有用最小化空窗口冒充渲染负载。', '',
+'同一台 Windows / Ryzen 7 9700X / RX 7900 XT，Godot 4.8。隔离项目逐次还原 M6 6e3219c 与 M7 产品脚本；共六次 headless 压力、两次正常战斗、四次原生 OpenGL 离屏 Tier V 压力。后者强制 1366×768 SubViewport 持续绘制，日志有非零 draw calls；没有用最小化空窗口冒充渲染负载。', '',
 '压力为 150 活敌人、约 400 活弹体，持续补齐，包含反弹、裂片、追踪、热流、引力、回返盘；Tier V 另加入轨道炮、火箭、转管。最终样本全部保留于 optimized-performance；每次结束敌人、临时与孤立节点均清空。', '',
 '测量值是引擎主循环 delta 的百分位，含原生绘制负担但不是硬件 GPU timestamp，也不等于真实键鼠全屏 FPS。正常战斗与极端补齐夹具分别比较；不能将正常场景的 6.94 ms 套用于极端压力。', '',
 '|最终同批场景|版本|p50 中位 ms|p95 中位 ms|p99 中位 ms|各次 p99 ms|', '|---|---|---:|---:|---:|---|']

@@ -6,14 +6,14 @@
 # B批 batch lost ~21 minutes to an inline heredoc that split "--headless" into
 # "- - h e a d l e s s".
 param(
-    [string]$Godot = 'D:\temp\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe',
+    [string]$Godot = 'D:\temp\godot-4.8\Godot_v4.8-stable_win64_console.exe',
     [string]$Preset = 'Web Release',
     [switch]$Fresh
 )
 $ErrorActionPreference = 'Continue'
 $root = $PSScriptRoot | Split-Path -Parent
 if (-not (Test-Path -LiteralPath $Godot)) {
-    $alt = Join-Path (Split-Path -Parent $PSScriptRoot) 'archive\workspace-support\_tools\godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe'
+    $alt = Join-Path (Split-Path -Parent $PSScriptRoot) 'archive\workspace-support\_tools\godot\4.8\Godot_v4.8-stable_win64_console.exe'
     if (Test-Path -LiteralPath $alt) { $Godot = $alt }
 }
 if (-not (Test-Path -LiteralPath $Godot)) { Write-Error "Godot not found"; exit 2 }

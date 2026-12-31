@@ -32,8 +32,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  GODOT_VERSION: 4.7.2-stable
-  GODOT_RELEASE_BASE: https://github.com/godotengine/godot/releases/download/4.7.2-stable
+  GODOT_VERSION: 4.8-stable
+  GODOT_RELEASE_BASE: https://github.com/godotengine/godot/releases/download/4.8-stable
   PLAYWRIGHT_VERSION: 1.60.0
   PAGES_URL: https://seiya058904.github.io/Dont-stop/index.html
   PROJECT_PATH: "Don't stop"
