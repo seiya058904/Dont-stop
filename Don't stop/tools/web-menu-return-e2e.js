@@ -67,10 +67,7 @@ const keepEveryScreenshot = process.env.E2E_SCREENSHOTS === 'all';
 // ever needs longer than this something is wrong and the job must say so instead
 // of hanging until the workflow's own timeout.
 const WATCHDOG_MS = parseInt(process.env.E2E_WATCHDOG_MS || String(15 * 60 * 1000), 10);
-// Design space is 410x230; 640x360 keeps exact 16:9 scaling for all dynamic
-// click/aim transforms while reducing SwiftShader CPU fill by 4.55x (matching
-// web-save-durable.js).
-const VIEW = { w: 640, h: 360 };
+const VIEW = { w: 1366, h: 768 };
 // Design space of the game's ControlUI; every rectangle the probe reports and
 // every point this script clicks is in these units.
 const DESIGN = { w: 410, h: 230 };

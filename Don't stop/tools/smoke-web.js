@@ -16,9 +16,7 @@ if (!url) { console.error('usage: node smoke-web.js <url> [shotDir]'); process.e
 
 (async () => {
 	const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
-	// 640x360 keeps exact 16:9 aspect ratio for the 410x230 design space while
-	// cutting SwiftShader software-rendering fill by 9x vs 1920x1080.
-	const context = await browser.newContext({ viewport: { width: 640, height: 360 } });
+	const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
 	let fail = null;
 	const badResponses = [];
 	const pageErrors = [];
