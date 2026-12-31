@@ -569,14 +569,16 @@ watchdog.unref?.();
 			// sent while it is still building, so wait for its pause stack to hold
 			// before clicking 设置.
 			await settlePaused();
-			// Clear any cached leave-entry rect from an earlier cycle so waitRect
-			// proves THIS settings panel actually mounted and laid out its own button
-			// (instead of stalling 8s waiting for panels>=2 when panels stays 1).
-			delete rects['leave-entry'];
 			await waitRect('camp-settings-button', 6000);
 			const settings = await clickTag('camp-settings-button');
 			token(`${label}_SETTINGS_ENTRY_IS_REPORTED`, settings.ok,
 				settings.ok ? JSON.stringify(settings.rect) : settings.why);
+			// panels>=2 is the state proof that the settings panel is the one on
+			// screen; its 返回主菜单 entry is then the control to click.
+			const settingsPanel = await waitState(s => s.panels >= 2, 8000, 'settings-panel');
+			if (!settingsPanel.ok) {
+				note(`${label} settings-panel wait timed out after ${ms(settingsPanel.ms)} (panels=${settingsPanel.state && settingsPanel.state.panels})`);
+			}
 			const leaveLaidOut = await waitRect('leave-entry', 8000);
 			const clicked = await clickTag('leave-entry');
 			token(`${label}_LEAVE_ENTRY_IS_REPORTED`, clicked.ok && leaveLaidOut.ok,
