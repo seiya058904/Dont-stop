@@ -67,7 +67,10 @@ const keepEveryScreenshot = process.env.E2E_SCREENSHOTS === 'all';
 // ever needs longer than this something is wrong and the job must say so instead
 // of hanging until the workflow's own timeout.
 const WATCHDOG_MS = parseInt(process.env.E2E_WATCHDOG_MS || String(15 * 60 * 1000), 10);
-const VIEW = { w: 1366, h: 768 };
+// Design space is 410x230; 640x360 keeps exact 16:9 scaling for all dynamic
+// click/aim transforms while reducing SwiftShader CPU fill by 4.55x (matching
+// web-save-durable.js).
+const VIEW = { w: 640, h: 360 };
 // Design space of the game's ControlUI; every rectangle the probe reports and
 // every point this script clicks is in these units.
 const DESIGN = { w: 410, h: 230 };
@@ -572,7 +575,10 @@ watchdog.unref?.();
 				settings.ok ? JSON.stringify(settings.rect) : settings.why);
 			// panels>=2 is the state proof that the settings panel is the one on
 			// screen; its 返回主菜单 entry is then the control to click.
-			await waitState(s => s.panels >= 2, 8000, 'settings-panel');
+			const settingsPanel = await waitState(s => s.panels >= 2, 8000, 'settings-panel');
+			if (!settingsPanel.ok) {
+				note(`${label} settings-panel wait timed out after ${ms(settingsPanel.ms)} (panels=${settingsPanel.state && settingsPanel.state.panels})`);
+			}
 			const leaveLaidOut = await waitRect('leave-entry', 8000);
 			const clicked = await clickTag('leave-entry');
 			token(`${label}_LEAVE_ENTRY_IS_REPORTED`, clicked.ok && leaveLaidOut.ok,

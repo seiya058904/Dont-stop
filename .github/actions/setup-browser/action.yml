@@ -18,8 +18,8 @@ runs:
         set -euo pipefail
         if [ '${{ steps.cache.outputs.cache-hit }}' != true ]; then
           npm install --no-save --package-lock=false "playwright@${PLAYWRIGHT_VERSION}"
+          # Chromium's system libraries are present in the pinned hosted image.
+          # Do not repeat apt update/install on every restored browser cache.
+          npx --no-install playwright install chromium
         fi
-        # Chromium's system libraries are present in the pinned hosted image.
-        # Do not repeat apt update/install on every restored browser cache.
-        npx --no-install playwright install chromium
         node -e 'if (require("playwright/package.json").version !== process.env.PLAYWRIGHT_VERSION) process.exit(1)'

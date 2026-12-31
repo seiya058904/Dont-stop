@@ -81,7 +81,7 @@ const isFresh = log => !!line(log, 'save_state')?.includes('save_state none');
 	try {
 		// ---- T5 + T6: persistent profile A.
 		const dirA = path.join(work, 'profileA');
-		const ctxA = await chromium.launchPersistentContext(dirA, { headless: true, viewport: { width: 1280, height: 720 }, args: ['--enable-unsafe-swiftshader'] });
+		const ctxA = await chromium.launchPersistentContext(dirA, { headless: true, viewport: { width: 640, height: 360 }, args: ['--enable-unsafe-swiftshader'] });
 		browser = ctxA;
 		{
 			const page = await ctxA.newPage();
@@ -98,7 +98,7 @@ const isFresh = log => !!line(log, 'save_state')?.includes('save_state none');
 		await ctxA.close();
 		browser = null;
 		{
-			const ctxA2 = await chromium.launchPersistentContext(dirA, { headless: true, viewport: { width: 1280, height: 720 }, args: ['--enable-unsafe-swiftshader'] });
+			const ctxA2 = await chromium.launchPersistentContext(dirA, { headless: true, viewport: { width: 640, height: 360 }, args: ['--enable-unsafe-swiftshader'] });
 			browser = ctxA2;
 			const page = await ctxA2.newPage();
 			const log = await smokeRun(page);
@@ -139,7 +139,7 @@ const isFresh = log => !!line(log, 'save_state')?.includes('save_state none');
 		// ---- T7: different profile must not see profile A's save.
 		{
 			const dirB = path.join(work, 'profileB');
-			const ctxB = await chromium.launchPersistentContext(dirB, { headless: true, viewport: { width: 1280, height: 720 }, args: ['--enable-unsafe-swiftshader'] });
+			const ctxB = await chromium.launchPersistentContext(dirB, { headless: true, viewport: { width: 640, height: 360 }, args: ['--enable-unsafe-swiftshader'] });
 			browser = ctxB;
 			const page = await ctxB.newPage();
 			const log = await smokeRun(page);

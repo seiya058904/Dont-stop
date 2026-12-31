@@ -16,7 +16,9 @@ if (!url) { console.error('usage: node smoke-web.js <url> [shotDir]'); process.e
 
 (async () => {
 	const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
-	const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+	// 640x360 keeps exact 16:9 aspect ratio for the 410x230 design space while
+	// cutting SwiftShader software-rendering fill by 9x vs 1920x1080.
+	const context = await browser.newContext({ viewport: { width: 640, height: 360 } });
 	let fail = null;
 	const badResponses = [];
 	const pageErrors = [];
@@ -99,7 +101,13 @@ if (!url) { console.error('usage: node smoke-web.js <url> [shotDir]'); process.e
 			await page.waitForTimeout(800);
 			await page.keyboard.press('2');
 			await page.waitForTimeout(800);
-			await page.mouse.move(960, 540);
+			const aim = await page.evaluate(() => {
+				const c = document.querySelector('#canvas-host canvas');
+				if (!c) return { x: 320, y: 180 };
+				const r = c.getBoundingClientRect();
+				return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+			});
+			await page.mouse.move(aim.x, aim.y);
 			await page.mouse.down(); await page.waitForTimeout(400); await page.mouse.up();
 			await page.waitForTimeout(500);
 			if (process.env.E2E_SCREENSHOTS !== 'none') await page.screenshot({ path: shotDir + '/04-fire.png' });
